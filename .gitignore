@@ -1,0 +1,27 @@
+# ── Build & IDE ──
+target/
+*.iml
+.idea/
+*.class
+
+# ── Environment secrets ──
+.env
+
+# ── Orchestrator runtime ──
+.pids/
+logs/
+
+# ── OpenTelemetry agent JAR (downloaded at runtime) ──
+infra/otel/opentelemetry-javaagent.jar
+
+# ── Astra DB secure connect bundle (contains TLS private keys) ──
+infra/astra/secure-connect-*.zip
+infra/astra/*-token.json
+
+# ── Load test results ──
+infra/k6/results/
+
+# ── OS ──
+.DS_Store
+Thumbs.db
+

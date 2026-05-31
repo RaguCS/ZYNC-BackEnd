@@ -1,0 +1,14 @@
+# Grafana dashboard provisioning — auto-loads JSON dashboards from /dashboards/
+apiVersion: 1
+
+providers:
+  - name: "ZYNC Dashboards"
+    orgId: 1
+    folder: "ZYNC"
+    type: file
+    disableDeletion: false
+    editable: true
+    options:
+      path: /etc/grafana/provisioning/dashboards
+      foldersFromFilesStructure: false
+

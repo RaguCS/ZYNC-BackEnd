@@ -1,0 +1,92 @@
+syntax = "proto3";
+
+package zync.movie.v1;
+
+option java_multiple_files = true;
+option java_package = "com.zync.proto.movie";
+option java_outer_classname = "MovieProto";
+
+// ─────────────────────────────────────────────────────────────
+// MovieService — exposed by Movie Service (gRPC port 9083)
+//
+// Callers:
+//   • Streaming Service → GetDashManifest (resolve manifest path before token issue)
+//   • Streaming Service → GetMovie (validate movie exists + check premium flag)
+//   • User Service      → GetMoviesByIds (enrich watch history with movie details)
+// ─────────────────────────────────────────────────────────────
+
+service MovieService {
+
+  // ── Single movie lookup ──
+  // Returns full metadata for one movie by ID.
+  rpc GetMovie (GetMovieRequest) returns (MovieResponse);
+
+  // ── Batch movie lookup ──
+  // Returns metadata for multiple movies in one call.
+  // Used by User Service to enrich watch history entries.
+  rpc GetMoviesByIds (GetMoviesByIdsRequest) returns (GetMoviesByIdsResponse);
+
+  // ── DASH manifest path ──
+  // Returns the on-disk manifest path and streaming metadata.
+  // Called by Streaming Service before issuing a signed stream token.
+  rpc GetDashManifest (GetDashManifestRequest) returns (DashManifestResponse);
+}
+
+// ─── Single Movie ────────────────────────────────────────────
+
+message GetMovieRequest {
+  string movie_id = 1;
+}
+
+message MovieResponse {
+  string id             = 1;
+  string title          = 2;
+  string description    = 3;
+  int32  release_year   = 4;
+  int32  duration_secs  = 5;
+  // Content rating: U, UA, A, S
+  string rating         = 6;
+  string language       = 7;
+  string thumbnail_url  = 8;
+  string banner_url     = 9;
+  string trailer_url    = 10;
+  // On-disk path to the DASH manifest (e.g., /var/zync/dash/{id}/manifest.mpd)
+  string dash_manifest  = 11;
+  // ACTIVE, INACTIVE, PROCESSING
+  string status         = 12;
+  bool   is_premium     = 13;
+  double avg_rating     = 14;
+  int64  view_count     = 15;
+  // Category names (e.g., ["Action", "Sci-Fi"])
+  repeated string categories = 16;
+  int64  created_at     = 17; // epoch millis
+}
+
+// ─── Batch Movies ────────────────────────────────────────────
+
+message GetMoviesByIdsRequest {
+  repeated string movie_ids = 1;
+}
+
+message GetMoviesByIdsResponse {
+  repeated MovieResponse movies = 1;
+}
+
+// ─── DASH Manifest ───────────────────────────────────────────
+
+message GetDashManifestRequest {
+  string movie_id = 1;
+}
+
+message DashManifestResponse {
+  string movie_id          = 1;
+  // Full path to the .mpd file on disk (Nginx serves from here)
+  string manifest_path     = 2;
+  // Whether this movie requires a PREMIUM subscription
+  bool   is_premium        = 3;
+  // Movie status — only serve if ACTIVE
+  string status            = 4;
+  // Duration in seconds (used for progress tracking)
+  int32  duration_secs     = 5;
+}
+

@@ -1,0 +1,84 @@
+syntax = "proto3";
+
+package zync.streaming.v1;
+
+option java_multiple_files = true;
+option java_package = "com.zync.proto.streaming";
+option java_outer_classname = "StreamingProto";
+
+// ─────────────────────────────────────────────────────────────
+// StreamingService — exposed by Streaming Service (gRPC port 9084)
+//
+// Callers:
+//   • Watch Party Service → IssuePartyToken (get stream tokens for room members)
+//   • Watch Party Service → GetMovieManifest (resolve manifest for the room's movie)
+//   • Nginx              → ValidateStreamToken (auth_request subrequest)
+// ─────────────────────────────────────────────────────────────
+
+service StreamingService {
+
+  // ── Issue a stream token for watch party ──
+  // Called by Watch Party Service when a member joins a room.
+  // Returns a signed, short-lived token that Nginx will validate on each segment request.
+  rpc IssuePartyToken (IssuePartyTokenRequest) returns (StreamTokenResponse);
+
+  // ── Validate a stream token ──
+  // Called internally (Nginx auth_request → REST → this gRPC).
+  // Checks token existence and expiry in Redis — no DB call.
+  rpc ValidateStreamToken (ValidateStreamTokenRequest) returns (ValidateStreamTokenResponse);
+
+  // ── Resolve movie manifest ──
+  // Returns the manifest URL for a movie.
+  // Watch Party uses this to send the correct DASH URL to all room members.
+  rpc GetMovieManifest (GetMovieManifestRequest) returns (ManifestResponse);
+}
+
+// ─── Issue Party Token ───────────────────────────────────────
+
+message IssuePartyTokenRequest {
+  // The user who needs the stream token
+  string user_id    = 1;
+  // The movie being watched in the party
+  string movie_id   = 2;
+  // The watch party room ID (embedded in the token for audit)
+  string party_id   = 3;
+  // The user's subscription tier — determines max bitrate
+  string tier       = 4; // FREE | PREMIUM
+}
+
+message StreamTokenResponse {
+  // The signed stream token (opaque string, stored in Redis)
+  string stream_token  = 1;
+  // Full manifest URL (e.g., https://zync.local/dash/{movieId}/manifest.mpd?token=...)
+  string manifest_url  = 2;
+  // Token TTL in seconds (default: 14400 = 4 hours)
+  int32  expires_in    = 3;
+}
+
+// ─── Validate Stream Token ───────────────────────────────────
+
+message ValidateStreamTokenRequest {
+  string token = 1;
+}
+
+message ValidateStreamTokenResponse {
+  bool   valid     = 1;
+  string user_id   = 2;
+  string movie_id  = 3;
+  string party_id  = 4; // empty if not a party token
+  string tier      = 5;
+}
+
+// ─── Movie Manifest ──────────────────────────────────────────
+
+message GetMovieManifestRequest {
+  string movie_id = 1;
+}
+
+message ManifestResponse {
+  string movie_id      = 1;
+  string manifest_url  = 2;
+  int32  duration_secs = 3;
+  bool   is_premium    = 4;
+}
+

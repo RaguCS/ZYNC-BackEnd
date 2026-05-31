@@ -1,0 +1,207 @@
+# ╔══════════════════════════════════════════════════════════════════════════╗
+# ║  ZYNC Backend — Development Infrastructure (Colima)                     ║
+# ║                                                                          ║
+# ║  Prerequisites:                                                          ║
+# ║    • Colima running:  colima start --cpu 4 --memory 6                   ║
+# ║    • PostgreSQL:      Supabase (cloud — no local container)             ║
+# ║    • Cassandra:       Astra DB by DataStax (cloud — no local container) ║
+# ║                                                                          ║
+# ║  Start:  docker compose -f docker-compose.dev.yml up -d                 ║
+# ║  Stop:   docker compose -f docker-compose.dev.yml down                  ║
+# ║  Reset:  docker compose -f docker-compose.dev.yml down -v               ║
+# ╚══════════════════════════════════════════════════════════════════════════╝
+
+services:
+
+  # ════════════════════════════════════════════════════════════
+  #  Redis — Rate limiting, OTP store, token cache,
+  #          watch party state, session cache
+  # ════════════════════════════════════════════════════════════
+  redis:
+    image: redis:7-alpine
+    container_name: zync-redis
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    command: >
+      redis-server
+        --maxmemory 256mb
+        --maxmemory-policy allkeys-lru
+        --save 60 100
+        --appendonly yes
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # ════════════════════════════════════════════════════════════
+  #  Kafka (KRaft mode — no Zookeeper)
+  #  Single broker for development
+  # ════════════════════════════════════════════════════════════
+  kafka:
+    image: apache/kafka:3.9.0
+    container_name: zync-kafka
+    hostname: kafka
+    restart: unless-stopped
+    ports:
+      - "9092:9092"
+      - "9093:9093"
+    environment:
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093
+      KAFKA_LISTENERS: PLAINTEXT://kafka:19092,CONTROLLER://kafka:9093,PLAINTEXT_HOST://0.0.0.0:9092
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:19092,PLAINTEXT_HOST://localhost:9092
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT,PLAINTEXT_HOST:PLAINTEXT
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_INTER_BROKER_LISTENER_NAME: PLAINTEXT
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
+      KAFKA_LOG_DIRS: /tmp/kafka-logs
+      CLUSTER_ID: "zync-kafka-dev-cluster-001"
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/kafka/bin/kafka-broker-api-versions.sh --bootstrap-server localhost:9092 > /dev/null 2>&1"]
+      interval: 15s
+      timeout: 10s
+      retries: 10
+      start_period: 30s
+
+  # ════════════════════════════════════════════════════════════
+  #  Hazelcast — Movie metadata cache, distributed locks
+  # ════════════════════════════════════════════════════════════
+  hazelcast:
+    image: hazelcast/hazelcast:5.5
+    container_name: zync-hazelcast
+    restart: unless-stopped
+    ports:
+      - "5701:5701"
+    environment:
+      HZ_CLUSTERNAME: zync-dev
+      JAVA_OPTS: "-Xms128m -Xmx256m"
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:5701/hazelcast/health/ready || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+
+  # ════════════════════════════════════════════════════════════
+  #  Jaeger — Distributed tracing (all-in-one for dev)
+  #  UI: http://localhost:16686
+  #  OTLP gRPC: 4317, OTLP HTTP: 4318
+  # ════════════════════════════════════════════════════════════
+  jaeger:
+    image: jaegertracing/all-in-one:latest
+    container_name: zync-jaeger
+    restart: unless-stopped
+    ports:
+      - "16686:16686"   # Jaeger UI
+      - "4317:4317"     # OTLP gRPC receiver
+      - "4318:4318"     # OTLP HTTP receiver
+    environment:
+      COLLECTOR_OTLP_ENABLED: "true"
+    healthcheck:
+      test: ["CMD-SHELL", "wget --spider -q http://localhost:16686 || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+
+  # ════════════════════════════════════════════════════════════
+  #  Prometheus — Metrics collection
+  #  UI: http://localhost:9090
+  # ════════════════════════════════════════════════════════════
+  prometheus:
+    image: prom/prometheus:v3.2.1
+    container_name: zync-prometheus
+    restart: unless-stopped
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./infra/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus_data:/prometheus
+    command:
+      - "--config.file=/etc/prometheus/prometheus.yml"
+      - "--storage.tsdb.retention.time=7d"
+      - "--web.enable-lifecycle"
+      # Phase 7.7 — store exemplars (trace_ids on metric points) so Grafana
+      # latency panels can jump straight to the matching Jaeger trace.
+      - "--enable-feature=exemplar-storage"
+    healthcheck:
+      test: ["CMD-SHELL", "wget --spider -q http://localhost:9090/-/healthy || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+
+  # ════════════════════════════════════════════════════════════
+  #  Grafana — Dashboards & visualization
+  #  UI: http://localhost:3000 (admin / admin)
+  # ════════════════════════════════════════════════════════════
+  grafana:
+    image: grafana/grafana:11.5.2
+    container_name: zync-grafana
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: admin
+      GF_USERS_ALLOW_SIGN_UP: "false"
+    volumes:
+      - grafana_data:/var/lib/grafana
+      - ./infra/grafana/provisioning:/etc/grafana/provisioning:ro
+    depends_on:
+      prometheus:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:3000/api/health || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+
+  # ════════════════════════════════════════════════════════════
+  #  Nginx — DASH segment serving + token auth_request gate
+  #  DASH files served from ~/zync-media/dash/ (read-only).
+  #  Auth proxied to Streaming Service on host via host.docker.internal.
+  #
+  #  Setup before starting:
+  #    mkdir -p ~/zync-media/{videos,dash,logs}
+  #
+  #  DASH URL: http://localhost/dash/{movieId}/manifest.mpd?token=stk_xxx
+  # ════════════════════════════════════════════════════════════
+  nginx:
+    image: nginx:1.27-alpine
+    container_name: zync-nginx
+    restart: unless-stopped
+    ports:
+      - "80:80"
+    volumes:
+      - ${HOME}/zync-media/dash:/var/zync/dash:ro
+      - ./infra/nginx/conf.d:/etc/nginx/conf.d:ro
+      - nginx_auth_cache:/var/cache/nginx/auth
+    extra_hosts:
+      # Allows Nginx container to reach Spring Boot services on the macOS host (Colima).
+      - "host.docker.internal:host-gateway"
+    depends_on:
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget --spider -q http://127.0.0.1/nginx-health || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  redis_data:
+    driver: local
+  prometheus_data:
+    driver: local
+  grafana_data:
+    driver: local
+  nginx_auth_cache:
+    driver: local
+

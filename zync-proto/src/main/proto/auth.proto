@@ -1,0 +1,62 @@
+syntax = "proto3";
+
+package zync.auth.v1;
+
+option java_multiple_files = true;
+option java_package = "com.zync.proto.auth";
+option java_outer_classname = "AuthProto";
+
+// ─────────────────────────────────────────────────────────────
+// AuthService — exposed by Auth Service (gRPC port 9081)
+//
+// Callers:
+//   • API Gateway   → ValidateToken on every protected request
+//   • API Gateway   → GetUserRole for route-level RBAC
+// ─────────────────────────────────────────────────────────────
+
+service AuthService {
+  // Validate a JWT access token. Returns decoded claims if valid.
+  // Called by the API Gateway on every incoming protected request.
+  // Gateway caches the result in Redis for 55 seconds.
+  rpc ValidateToken (ValidateTokenRequest) returns (TokenClaims);
+
+  // Lightweight role lookup — used by Gateway for route-level RBAC
+  // (e.g., /admin/** requires ADMIN role).
+  rpc GetUserRole (GetUserRoleRequest) returns (UserRoleResponse);
+}
+
+// ─── Request / Response messages ────────────────────────────
+
+message ValidateTokenRequest {
+  // The raw JWT access token string (from Authorization: Bearer header)
+  string token = 1;
+}
+
+message TokenClaims {
+  // Whether the token is valid (not expired, not revoked, signature OK)
+  bool   valid      = 1;
+  // The authenticated user's ID (e.g., "usr_abc123")
+  string user_id    = 2;
+  // The user's email address
+  string email      = 3;
+  // Role: USER, ADMIN, or PREMIUM
+  string role       = 4;
+  // The device ID this token was issued for
+  string device_id  = 5;
+  // Subscription tier: FREE or PREMIUM
+  string tier       = 6;
+  // Token expiration as Unix epoch seconds
+  int64  expires_at = 7;
+  // Unique token identifier (jti) — for revocation tracking
+  string jti        = 8;
+}
+
+message GetUserRoleRequest {
+  string user_id = 1;
+}
+
+message UserRoleResponse {
+  string user_id = 1;
+  string role    = 2; // USER | ADMIN | PREMIUM
+}
+

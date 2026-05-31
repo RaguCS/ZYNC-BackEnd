@@ -1,0 +1,1304 @@
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+.root{display:flex;min-height:700px;font-size:13px;color:var(--color-text-primary)}
+.side{width:210px;flex-shrink:0;border-right:0.5px solid var(--color-border-tertiary);padding:10px 0;overflow-y:auto}
+.main{flex:1;padding:20px;overflow:auto;min-width:0}
+.nl{padding:10px 14px 3px;font-size:10px;color:var(--color-text-tertiary);text-transform:uppercase;letter-spacing:.07em;font-family:var(--font-sans)}
+.ni{padding:7px 14px;cursor:pointer;font-size:12px;color:var(--color-text-secondary);border-left:2px solid transparent;font-family:var(--font-sans)}
+.ni:hover{color:var(--color-text-primary);background:var(--color-background-secondary)}
+.ni.on{color:var(--color-text-primary);border-left-color:var(--color-border-primary);background:var(--color-background-secondary);font-weight:500}
+.sec{display:none}.sec.on{display:block}
+h2{font-size:17px;font-weight:500;margin-bottom:4px;font-family:var(--font-sans)}
+.sub{font-size:13px;color:var(--color-text-secondary);margin-bottom:18px;font-family:var(--font-sans)}
+.card{border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);margin-bottom:14px;overflow:hidden}
+.ch{padding:11px 15px;background:var(--color-background-secondary);cursor:pointer;display:flex;align-items:center;gap:10px;user-select:none}
+.ch:hover{background:var(--color-background-tertiary)}
+.ct{font-size:13px;font-weight:500;flex:1;font-family:var(--font-sans)}
+.cv{font-size:11px;color:var(--color-text-secondary);font-family:var(--font-sans)}
+.cbody{display:none;border-top:0.5px solid var(--color-border-tertiary);padding:14px 15px}
+.cbody.on{display:block}
+.chev{font-size:10px;color:var(--color-text-tertiary);transition:transform .2s}
+.chev.on{transform:rotate(180deg)}
+pre{background:var(--color-background-secondary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);padding:11px;font-size:11.5px;overflow-x:auto;line-height:1.65;margin:8px 0;font-family:var(--font-mono)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:8px 0}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:8px 0}
+.pill{display:inline-block;font-size:11px;padding:2px 8px;border-radius:12px;margin:2px;font-family:var(--font-sans)}
+.p-teal{background:#E1F5EE;color:#0F6E56}.p-blue{background:#E6F1FB;color:#0C447C}.p-amber{background:#FAEEDA;color:#633806}.p-coral{background:#FAECE7;color:#712B13}.p-purple{background:#EEEDFE;color:#3C3489}.p-gray{background:#F1EFE8;color:#5F5E5A}.p-green{background:#EAF3DE;color:#3B6D11}.p-red{background:#FCEBEB;color:#791F1F}
+.row{display:flex;justify-content:space-between;align-items:flex-start;font-size:12px;padding:5px 0;border-bottom:0.5px solid var(--color-border-tertiary);gap:10px;font-family:var(--font-sans)}
+.row:last-child{border:none}
+.rk{color:var(--color-text-secondary);min-width:130px;flex-shrink:0}
+.rv{color:var(--color-text-primary);flex:1}
+.note{background:var(--color-background-info);border-left:3px solid var(--color-border-info);padding:8px 12px;border-radius:0 var(--border-radius-md) var(--border-radius-md) 0;font-size:12px;color:var(--color-text-info);margin:8px 0;font-family:var(--font-sans)}
+.warn{background:var(--color-background-warning);border-left:3px solid var(--color-border-warning);padding:8px 12px;border-radius:0 var(--border-radius-md) var(--border-radius-md) 0;font-size:12px;color:var(--color-text-warning);margin:8px 0;font-family:var(--font-sans)}
+.svc{display:inline-flex;align-items:center;gap:6px;font-size:12px;padding:4px 10px;border-radius:var(--border-radius-md);border:0.5px solid var(--color-border-tertiary);background:var(--color-background-secondary);margin:3px;font-family:var(--font-sans)}
+.dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.phase-bar{display:flex;align-items:center;gap:10px;margin:6px 0;font-size:12px;font-family:var(--font-sans)}
+.bar-track{flex:1;height:8px;border-radius:4px;background:var(--color-background-secondary);border:0.5px solid var(--color-border-tertiary);overflow:hidden}
+.bar-fill{height:100%;border-radius:4px}
+table{width:100%;border-collapse:collapse;font-size:12px;margin:8px 0;font-family:var(--font-sans)}
+th{text-align:left;padding:7px 10px;background:var(--color-background-secondary);font-weight:500;border:0.5px solid var(--color-border-tertiary)}
+td{padding:7px 10px;border:0.5px solid var(--color-border-tertiary);vertical-align:top}
+.mmethod{font-size:11px;padding:2px 7px;border-radius:3px;font-family:var(--font-mono);font-weight:500}
+.GET{background:#E1F5EE;color:#0F6E56}.POST{background:#E6F1FB;color:#0C447C}.PATCH{background:#FAEEDA;color:#633806}.DELETE{background:#FCEBEB;color:#791F1F}.GQL{background:#EEEDFE;color:#3C3489}.GPC{background:#FAECE7;color:#712B13}
+p{font-size:13px;color:var(--color-text-primary);line-height:1.6;margin:6px 0;font-family:var(--font-sans)}
+ul{margin:6px 0 6px 18px;font-size:12px;line-height:1.8;font-family:var(--font-sans);color:var(--color-text-primary)}
+</style>
+<div class="root">
+<div class="side">
+  <div class="nl">Overview</div>
+  <div class="ni on" onclick="S('overview',this)">Architecture</div>
+  <div class="ni" onclick="S('stack',this)">Tech stack</div>
+  <div class="ni" onclick="S('infra',this)">Infrastructure</div>
+  <div class="nl">Services</div>
+  <div class="ni" onclick="S('auth',this)">Auth service</div>
+  <div class="ni" onclick="S('user',this)">User service</div>
+  <div class="ni" onclick="S('movie',this)">Movie service</div>
+  <div class="ni" onclick="S('streaming',this)">Streaming service</div>
+  <div class="ni" onclick="S('watchparty',this)">Watch party</div>
+  <div class="ni" onclick="S('chat',this)">Chat service</div>
+  <div class="ni" onclick="S('notification',this)">Notification service</div>
+  <div class="nl">Cross-cutting</div>
+  <div class="ni" onclick="S('gateway',this)">API Gateway</div>
+  <div class="ni" onclick="S('resilience',this)">Resilience4j</div>
+  <div class="ni" onclick="S('observability',this)">Observability</div>
+  <div class="ni" onclick="S('grpc',this)">gRPC contracts</div>
+  <div class="ni" onclick="S('kafka',this)">Kafka topology</div>
+  <div class="ni" onclick="S('ai',this)">AI — Ollama + MCP</div>
+  <div class="ni" onclick="S('admin',this)">Admin panel</div>
+  <div class="nl">Execution</div>
+  <div class="ni" onclick="S('roadmap',this)">Build roadmap</div>
+  <div class="ni" onclick="S('eta',this)">ETA + risks</div>
+</div>
+<div class="main">
+
+<!-- OVERVIEW -->
+<div class="sec on" id="overview">
+<h2>Zync — complete architecture</h2>
+<div class="sub">Netflix-style socialized streaming platform. 7 microservices + full supporting infrastructure.</div>
+<div class="note">Chat service design is carried over from ZYNC-ChatService as-is. All schema, Kafka events, and WebSocket design from that work applies directly here.</div>
+
+<div class="card"><div class="ch" onclick="T(this)"><span class="ct">Service map — who owns what</span><span class="chev">▼</span></div>
+<div class="cbody on">
+<div class="grid2">
+<div>
+<div class="row"><span class="rk">Auth Service</span><span class="rv">JWT, OTP, token rotation, device sessions</span></div>
+<div class="row"><span class="rk">User Service</span><span class="rv">Profiles, friends, subscriptions, watch history, AI recommendations</span></div>
+<div class="row"><span class="rk">Movie Service</span><span class="rv">Catalog, metadata, GraphQL API, categories, admin CRUD</span></div>
+<div class="row"><span class="rk">Streaming Service</span><span class="rv">Signed stream tokens, DASH manifest, progress tracking</span></div>
+</div>
+<div>
+<div class="row"><span class="rk">Watch Party Service</span><span class="rv">Room lifecycle, sync engine, host management, countdown</span></div>
+<div class="row"><span class="rk">Chat Service</span><span class="rv">1-1 and group messaging, reactions, polls, mentions (full design from ZYNC)</span></div>
+<div class="row"><span class="rk">Notification Service</span><span class="rv">Push, email, in-app — pure Kafka consumer, no REST</span></div>
+<div class="row"><span class="rk">API Gateway</span><span class="rv">Routing, JWT filter, rate limit, tracing injection, GraphQL passthrough</span></div>
+</div>
+</div>
+</div></div>
+
+<div class="card"><div class="ch" onclick="T(this)"><span class="ct">Communication matrix</span><span class="chev">▼</span></div>
+<div class="cbody on">
+<table>
+<tr><th>Caller</th><th>Callee</th><th>Protocol</th><th>Reason</th></tr>
+<tr><td>Gateway</td><td>Auth Service</td><td><span class="mmethod GPC">gRPC</span></td><td>ValidateToken on every request — must be fast</td></tr>
+<tr><td>Auth Service</td><td>User Service</td><td><span class="mmethod GPC">gRPC</span></td><td>CreateUser on register, GetUser on login</td></tr>
+<tr><td>Movie Service</td><td>User Service</td><td><span class="mmethod GPC">gRPC</span></td><td>GetWatchHistory for recommendations context</td></tr>
+<tr><td>Streaming Service</td><td>Movie Service</td><td><span class="mmethod GPC">gRPC</span></td><td>GetMovieDashUrl before issuing stream token</td></tr>
+<tr><td>Watch Party Service</td><td>User Service</td><td><span class="mmethod GPC">gRPC</span></td><td>ValidateMembers, GetUserProfiles for room</td></tr>
+<tr><td>Watch Party Service</td><td>Streaming Service</td><td><span class="mmethod GPC">gRPC</span></td><td>IssuePartyStreamToken for room members</td></tr>
+<tr><td>All services</td><td>Kafka topics</td><td><span class="mmethod p-amber">Kafka</span></td><td>Async events — notifications, analytics, audit</td></tr>
+<tr><td>Client</td><td>Movie Service</td><td><span class="mmethod GQL">GraphQL</span></td><td>Flexible catalog queries — search, filter, related</td></tr>
+<tr><td>Client</td><td>All others</td><td><span class="mmethod GET">REST</span></td><td>Standard CRUD, auth, streaming tokens</td></tr>
+</table>
+</div></div>
+
+<div class="card"><div class="ch" onclick="T(this)"><span class="ct">Database ownership — one DB per service</span><span class="chev">▼</span></div>
+<div class="cbody on">
+<table>
+<tr><th>Service</th><th>Database</th><th>Why</th></tr>
+<tr><td>Auth</td><td>MySQL</td><td>Users, OTPs, refresh tokens, devices — relational, low volume</td></tr>
+<tr><td>User</td><td>MySQL</td><td>Profiles, friends, subscriptions, watch history — relational joins needed</td></tr>
+<tr><td>Movie</td><td>MySQL</td><td>Catalog, categories — well-structured, admin-managed, GraphQL sits on top</td></tr>
+<tr><td>Streaming</td><td>MySQL</td><td>Stream tokens (short TTL), watch progress — low volume per user</td></tr>
+<tr><td>Watch Party</td><td>MySQL + Redis</td><td>MySQL: room records, members. Redis: live state (position, isPlaying) — TTL 4h</td></tr>
+<tr><td>Chat</td><td>Cassandra</td><td>High write throughput, append-only message log, time-series access</td></tr>
+<tr><td>Notification</td><td>MySQL</td><td>Notification history, preferences — low volume, relational</td></tr>
+</table>
+<div class="warn">MySQL note: switch all TEXT search columns to FULLTEXT indexes. For movie catalog with 10k+ entries, add composite indexes on (genre, release_year, status). Execution plan analysis is critical — EXPLAIN every query over joined tables before deploying.</div>
+</div></div>
+</div>
+
+<!-- TECH STACK -->
+<div class="sec" id="stack">
+<h2>Tech stack — every decision</h2>
+<div class="sub">Full justification for each technology choice.</div>
+
+<div class="card"><div class="ch" onclick="T(this)"><span class="ct">Backend</span><span class="chev">▼</span></div>
+<div class="cbody on">
+<div class="row"><span class="rk">Java 21 + Spring Boot 3.3</span><span class="rv">Virtual threads (Project Loom) — massive throughput improvement for WebSocket and gRPC handlers. Use <code>spring.threads.virtual.enabled=true</code>.</span></div>
+<div class="row"><span class="rk">Spring Security 6</span><span class="rv">JWT filter chain, method-level security (@PreAuthorize), RBAC: USER, ADMIN, PREMIUM roles.</span></div>
+<div class="row"><span class="rk">Spring Cloud Gateway</span><span class="rv">API Gateway with reactive filters. JWT validation, rate limiting via Redis, trace header injection.</span></div>
+<div class="row"><span class="rk">Spring Cloud Eureka</span><span class="rv">Service discovery. One cluster, two logical groups via metadata tags (domain: user-domain, domain: streaming-domain). Services self-register on startup.</span></div>
+<div class="row"><span class="rk">Spring Data JPA + Hibernate</span><span class="rv">MySQL ORM. Disable open-session-in-view. Use DTOs, not entity projections, to avoid N+1 queries.</span></div>
+<div class="row"><span class="rk">Spring Data Cassandra</span><span class="rv">Chat service only. Schema designed around query patterns, not normalization.</span></div>
+<div class="row"><span class="rk">gRPC (grpc-java 1.64)</span><span class="rv">All inter-service calls. Protobuf contracts versioned in a shared <code>zync-proto</code> Maven module.</span></div>
+<div class="row"><span class="rk">Spring Kafka 3.x</span><span class="rv">Kafka KRaft mode — no ZooKeeper. Manual JSON serialization (same pattern as ZYNC-ChatService).</span></div>
+<div class="row"><span class="rk">GraphQL (Spring for GraphQL)</span><span class="rv">Movie Service only. Schema-first design. DataLoaders for N+1 prevention on cast/genre lookups.</span></div>
+<div class="row"><span class="rk">Resilience4j 2.x</span><span class="rv">Circuit breaker on every gRPC call. Retry on Kafka producers. Rate limiter on stream token endpoint.</span></div>
+<div class="row"><span class="rk">Redis 7 (Lettuce driver)</span><span class="rv">Session cache, rate limiting (sliding window), watch party live state, OTP store, stream token blocklist.</span></div>
+<div class="row"><span class="rk">Hazelcast 5</span><span class="rv">Distributed cache for movie metadata and user profiles — shared across all service instances. Replaced Hazelcast-as-session (use Redis for that).</span></div>
+<div class="row"><span class="rk">Ollama (local LLM)</span><span class="rv">AI recommendation engine. Runs as a sidecar. Movie Service calls it via HTTP with user watch history context.</span></div>
+</div></div>
+
+<div class="card"><div class="ch" onclick="T(this)"><span class="ct">Frontend + streaming</span><span class="chev">▼</span></div>
+<div class="cbody on">
+<div class="row"><span class="rk">Angular 17+</span><span class="rv">Standalone components, signals for state management. Lazy-loaded route modules per feature (home, player, watch-party, chat, admin).</span></div>
+<div class="row"><span class="rk">dash.js</span><span class="rv">MPEG-DASH adaptive player. Set maxBitrate per connection quality. Use DRM protection hooks for premium content.</span></div>
+<div class="row"><span class="rk">STOMP.js + SockJS</span><span class="rv">WebSocket client for watch party sync and chat. SockJS provides HTTP fallback for restrictive networks.</span></div>
+<div class="row"><span class="rk">Apollo Client (GraphQL)</span><span class="rv">Movie catalog queries. Normalized in-memory cache — prevents redundant catalog fetches.</span></div>
+<div class="row"><span class="rk">Nginx</span><span class="rv">Serves DASH segments directly from disk. Validates signed stream tokens via <code>auth_request</code> module. Caches segments with <code>proxy_cache</code>. Also reverse proxies Angular static files.</span></div>
+</div></div>
+
+<div class="card"><div class="ch" onclick="T(this)"><span class="ct">Infrastructure + observability</span><span class="chev">▼</span></div>
+<div class="cbody on">
+<div class="row"><span class="rk">Docker + Docker Compose</span><span class="rv">One <code>docker-compose.yml</code> per environment (dev, staging). Each service in its own container. Networks: <code>zync-internal</code> (services), <code>zync-data</code> (DBs).</span></div>
+<div class="row"><span class="rk">OpenTelemetry Java Agent</span><span class="rv">-javaagent flag on all services. Auto-instruments Spring MVC, gRPC, Kafka, JDBC. Zero code changes.</span></div>
+<div class="row"><span class="rk">Jaeger</span><span class="rv">Distributed trace visualization. Search by traceId, userId, service name.</span></div>
+<div class="row"><span class="rk">Prometheus + Grafana</span><span class="rv">Metrics (JVM, HTTP latency, Kafka lag, DB pool). Grafana dashboards per service.</span></div>
+<div class="row"><span class="rk">ELK Stack</span><span class="rv">Structured JSON logs from all services → Logstash → Elasticsearch → Kibana. Filter by traceId across all services.</span></div>
+</div></div>
+</div>
+
+<!-- INFRASTRUCTURE -->
+<div class="sec" id="infra">
+<h2>Infrastructure setup</h2>
+<div class="sub">Ports, networks, and Docker Compose layout for local development.</div>
+
+<div class="card"><div class="ch" onclick="T(this)"><span class="ct">Port allocation — no conflicts</span><span class="chev">▼</span></div>
+<div class="cbody on">
+<table>
+<tr><th>Service</th><th>HTTP port</th><th>gRPC port</th><th>Notes</th></tr>
+<tr><td>API Gateway</td><td>8080</td><td>—</td><td>Only public entry point</td></tr>
+<tr><td>Auth Service</td><td>8081</td><td>9081</td><td></td></tr>
+<tr><td>User Service</td><td>8082</td><td>9082</td><td></td></tr>
+<tr><td>Movie Service</td><td>8083</td><td>9083</td><td>GraphQL at :8083/graphql</td></tr>
+<tr><td>Streaming Service</td><td>8084</td><td>9084</td><td></td></tr>
+<tr><td>Watch Party Service</td><td>8085</td><td>9085</td><td>WS at :8085/ws</td></tr>
+<tr><td>Chat Service</td><td>8086</td><td>9086</td><td>WS at :8086/ws</td></tr>
+<tr><td>Notification Service</td><td>8087</td><td>—</td><td>No REST, Kafka consumer only</td></tr>
+<tr><td>Eureka</td><td>8761</td><td>—</td><td></td></tr>
+<tr><td>MySQL</td><td>3306</td><td>—</td><td>Separate DB per service</td></tr>
+<tr><td>Cassandra</td><td>9042</td><td>—</td><td>Chat only</td></tr>
+<tr><td>Redis</td><td>6379</td><td>—</td><td></td></tr>
+<tr><td>Kafka (KRaft)</td><td>9092</td><td>—</td><td></td></tr>
+<tr><td>Hazelcast</td><td>5701</td><td>—</td><td></td></tr>
+<tr><td>Nginx</td><td>80 / 443</td><td>—</td><td>DASH + static files</td></tr>
+<tr><td>Jaeger UI</td><td>16686</td><td>—</td><td></td></tr>
+<tr><td>Grafana</td><td>3000</td><td>—</td><td></td></tr>
+<tr><td>Ollama</td><td>11434</td><td>—</td><td>LLM sidecar</td></tr>
+</table>
+</div></div>
+
+<div class="card"><div class="ch" onclick="T(this)"><span class="ct">Maven multi-module structure</span><span class="chev">▼</span></div>
+<div class="cbody on">
+<pre>zync/
+├── zync-proto/               ← shared .proto files, generated stubs
+│   └── src/main/proto/
+│       ├── auth.proto
+│       ├── user.proto
+│       ├── movie.proto
+│       └── streaming.proto
+├── zync-common/              ← shared DTOs, exceptions, JWT util, tracing util
+├── zync-gateway/             ← Spring Cloud Gateway
+├── zync-eureka/              ← Eureka Server
+├── zync-auth-service/
+├── zync-user-service/
+├── zync-movie-service/
+├── zync-streaming-service/
+├── zync-watchparty-service/
+├── zync-chat-service/
+├── zync-notification-service/
+├── zync-frontend/            ← Angular 17
+└── docker/
+    ├── docker-compose.dev.yml
+    ├── nginx/nginx.conf
+    └── mysql/init/           ← per-service schema SQL files</pre>
+</div></div>
+
+<div class="card"><div class="ch" onclick="T(this)"><span class="ct">Eureka — single cluster, two logical domains</span><span class="chev">▼</span></div>
+<div class="cbody on">
+<p>Register all services with one Eureka. Use instance metadata to tag domains. Gateway routing rules reference service IDs, not URLs.</p>
+<pre># application.yml in each service
+eureka:
+  instance:
+    metadata-map:
+      domain: streaming-domain    # or user-domain
+  client:
+    service-url:
+      defaultZone: http://eureka:8761/eureka/</pre>
+<p>Gateway routes by serviceId. Eureka load-balances across instances automatically via Spring Cloud LoadBalancer (replaces deprecated Ribbon).</p>
+</div></div>
+
+<div class="card"><div class="ch" onclick="T(this)"><span class="ct">Redis key namespace strategy</span><span class="chev">▼</span></div>
+<div class="cbody on">
+<table>
+<tr><th>Key pattern</th><th>TTL</th><th>Owner</th></tr>
+<tr><td><code>auth:otp:{email}</code></td><td>10 min</td><td>Auth Service</td></tr>
+<tr><td><code>auth:refresh:{userId}:{deviceId}:{jti}</code></td><td>7/30 days</td><td>Auth Service</td></tr>
+<tr><td><code>auth:otp_attempts:{email}</code></td><td>15 min</td><td>Auth Service</td></tr>
+<tr><td><code>stream:token:{tokenId}</code></td><td>4 hours</td><td>Streaming Service</td></tr>
+<tr><td><code>party:{partyId}:state</code></td><td>4 hours</td><td>Watch Party Service</td></tr>
+<tr><td><code>party:{partyId}:members</code></td><td>4 hours</td><td>Watch Party Service</td></tr>
+<tr><td><code>party:{partyId}:lock</code></td><td>500 ms</td><td>Watch Party Service</td></tr>
+<tr><td><code>rl:ip:{ip}:{route}</code></td><td>60 sec</td><td>API Gateway</td></tr>
+<tr><td><code>rl:user:{userId}:{route}</code></td><td>60 sec</td><td>API Gateway</td></tr>
+</table>
+<p>Hazelcast handles movie metadata cache and user profile cache — shared across all service instances with near-cache for local reads.</p>
+</div></div>
+</div>
+
+<!-- AUTH SERVICE -->
+<div class="sec" id="auth">
+<h2>Auth Service</h2>
+<div class="sub">JWT issuance, OTP verification, refresh token rotation. Port 8081 / gRPC 9081.</div>
+
+<div class="card"><div class="ch" onclick="T(this)"><span class="ct">MySQL schema</span><span class="chev">▼</span></div>
+<div class="cbody on">
+<pre>-- auth_db
+CREATE TABLE users (
+  id            VARCHAR(36) PRIMARY KEY,
+  email         VARCHAR(255) NOT NULL UNIQUE,
+  phone         VARCHAR(20) UNIQUE,
+  password_hash VARCHAR(255) NOT NULL,
+  role          ENUM('USER','ADMIN','PREMIUM') DEFAULT 'USER',
+  status        ENUM('PENDING','ACTIVE','SUSPENDED') DEFAULT 'PENDING',
+  created_at    DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  updated_at    DATETIME(3)
+);
+
+CREATE TABLE otp_records (
+  id         BIGINT AUTO_INCREMENT PRIMARY KEY,
+  email      VARCHAR(255) NOT NULL,
+  otp_hash   VARCHAR(255) NOT NULL,
+  purpose    ENUM('REGISTER','LOGIN','RESET') NOT NULL,
+  attempts   TINYINT DEFAULT 0,
+  expires_at DATETIME(3) NOT NULL,
+  used       BOOLEAN DEFAULT FALSE,
+  INDEX idx_otp_email (email, purpose)
+);
+
+CREATE TABLE devices (
+  id             VARCHAR(36) PRIMARY KEY,
+  user_id        VARCHAR(36) NOT NULL,
+  device_name    VARCHAR(100),
+  platform       ENUM('WEB','IOS','ANDROID','DESKTOP'),
+  push_token     VARCHAR(512),
+  last_active_at DATETIME(3),
+  created_at     DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  INDEX idx_devices_user (user_id)
+);</pre>
+<div class="note">OTP stored as bcrypt hash in MySQL. The raw OTP lives only in Redis (<code>auth:otp:{email}</code>) for fast lookup. MySQL record tracks attempts and expiry for audit.</div>
+</div></div>
+
+<div class="card"><div class="ch" onclick="T(this)"><span class="ct">REST endpoints</span><span class="chev">▼</span></div>
+<div class="cbody on">
+<table>
+<tr><th>Method</th><th>Path</th><th>Auth</th><th>Description</th></tr>
+<tr><td><span class="mmethod POST">POST</span></td><td>/auth/register</td><td>Public</td><td>Create account, send OTP email</td></tr>
+<tr><td><span class="mmethod POST">POST</span></td><td>/auth/verify</td><td>Public</td><td>Verify OTP → activate account</td></tr>
+<tr><td><span class="mmethod POST">POST</span></td><td>/auth/login</td><td>Public</td><td>Returns access + refresh token pair</td></tr>
+<tr><td><span class="mmethod POST">POST</span></td><td>/auth/refresh</td><td>Public</td><td>Rotate token pair (opaque refresh)</td></tr>
+<tr><td><span class="mmethod POST">POST</span></td><td>/auth/logout</td><td>JWT</td><td>Revoke current device refresh token</td></tr>
+<tr><td><span class="mmethod POST">POST</span></td><td>/auth/logout/all</td><td>JWT</td><td>Revoke all device tokens</td></tr>
+<tr><td><span class="mmethod POST">POST</span></td><td>/auth/ws-ticket</td><td>JWT</td><td>Issue 30s WebSocket auth ticket</td></tr>
+<tr><td><span class="mmethod POST">POST</span></td><td>/auth/forgot-password</td><td>Public</td><td>Send reset OTP</td></tr>
+<tr><td><span class="mmethod POST">POST</span></td><td>/auth/reset-password</td><td>Public</td><td>Reset with OTP</td></tr>
+</table>
+</div></div>
+
+<div class="card"><div class="ch" onclick="T(this)"><span class="ct">gRPC service</span><span class="chev">▼</span></div>
+<div class="cbody on">
+<pre>service AuthService {
+  rpc ValidateToken  (ValidateTokenRequest)   returns (TokenClaims);
+  rpc GetUserRole    (GetUserRoleRequest)      returns (UserRoleResponse);
+}
+message ValidateTokenRequest { string token = 1; }
+message TokenClaims {
+  string user_id = 1; string email = 2;
+  string role = 3;    string device_id = 4;
+  string tier = 5;    int64  expires_at = 6;
+  bool   valid = 7;
+}</pre>
+<p>Gateway calls <code>ValidateToken</code> on every protected request. Cached in Redis for 55 seconds (access token TTL is 1h — safe to cache most of its lifetime).</p>
+</div></div>
+
+<div class="card"><div class="ch" onclick="T(this)"><span class="ct">JWT payload structure</span><span class="chev">▼</span></div>
+<div class="cbody on">
+<pre>{
+  "iss":  "zync-auth",
+  "sub":  "usr_abc123",
+  "email":"krishna@zync.io",
+  "role": "PREMIUM",
+  "did":  "dev_xyz789",
+  "jti":  "unique-token-id",
+  "iat":  1700000000,
+  "exp":  1700003600
+}</pre>
+<p>Refresh token: opaque 256-bit random string. Stored hashed in Redis. On use: old token deleted, new pair issued (rotation). Replay of old refresh token → revoke entire device session.</p>
+</div></div>
+</div>
+
+<!-- USER SERVICE -->
+<div class="sec" id="user">
+<h2>User Service</h2>
+<div class="sub">Profiles, friends, subscriptions, watch history, AI recommendation context. Port 8082 / gRPC 9082.</div>
+
+<div class="card"><div class="ch" onclick="T(this)"><span class="ct">MySQL schema</span><span class="chev">▼</span></div>
+<div class="cbody on">
+<pre>-- user_db
+CREATE TABLE user_profiles (
+  id            VARCHAR(36) PRIMARY KEY,
+  username      VARCHAR(50) NOT NULL UNIQUE,
+  display_name  VARCHAR(100),
+  avatar_url    VARCHAR(512),
+  bio           VARCHAR(500),
+  subscription  ENUM('FREE','PREMIUM') DEFAULT 'FREE',
+  sub_expires   DATETIME(3),
+  created_at    DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  updated_at    DATETIME(3),
+  INDEX idx_username (username)
+);
+
+CREATE TABLE friends (
+  user_id    VARCHAR(36) NOT NULL,
+  friend_id  VARCHAR(36) NOT NULL,
+  status     ENUM('PENDING','ACCEPTED','DECLINED') DEFAULT 'PENDING',
+  created_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  PRIMARY KEY (user_id, friend_id),
+  INDEX idx_friend_id (friend_id),
+  INDEX idx_status (user_id, status)
+);
+
+CREATE TABLE watch_history (
+  id             BIGINT AUTO_INCREMENT PRIMARY KEY,
+  user_id        VARCHAR(36) NOT NULL,
+  movie_id       VARCHAR(36) NOT NULL,
+  progress_secs  INT DEFAULT 0,
+  completed      BOOLEAN DEFAULT FALSE,
+  watched_at     DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  UNIQUE KEY uq_user_movie (user_id, movie_id),
+  INDEX idx_user_history (user_id, watched_at DESC)
+);
+
+CREATE TABLE subscriptions (
+  id          BIGINT AUTO_INCREMENT PRIMARY KEY,
+  user_id     VARCHAR(36) NOT NULL,
+  plan        ENUM('FREE','PREMIUM') NOT NULL,
+  status      ENUM('ACTIVE','CANCELLED','EXPIRED') DEFAULT 'ACTIVE',
+  started_at  DATETIME(3) NOT NULL,
+  expires_at  DATETIME(3),
+  payment_ref VARCHAR(255),
+  INDEX idx_sub_user (user_id),
+  INDEX idx_sub_expires (expires_at) WHERE status = 'ACTIVE'
+);</pre>
+</div></div>
+
+<div class="card"><div class="ch" onclick="T(this)"><span class="ct">REST endpoints</span><span class="chev">▼</span></div>
+<div class="cbody on">
+<table>
+<tr><th>Method</th><th>Path</th><th>Description</th></tr>
+<tr><td><span class="mmethod GET">GET</span></td><td>/users/me</td><td>Own profile</td></tr>
+<tr><td><span class="mmethod PATCH">PATCH</span></td><td>/users/me</td><td>Update profile, avatar</td></tr>
+<tr><td><span class="mmethod GET">GET</span></td><td>/users/:id</td><td>Public profile</td></tr>
+<tr><td><span class="mmethod GET">GET</span></td><td>/users/search?q=</td><td>Search by username or email</td></tr>
+<tr><td><span class="mmethod POST">POST</span></td><td>/users/friends/:id</td><td>Send friend request</td></tr>
+<tr><td><span class="mmethod PATCH">PATCH</span></td><td>/users/friends/:id</td><td>Accept / decline request</td></tr>
+<tr><td><span class="mmethod DELETE">DELETE</span></td><td>/users/friends/:id</td><td>Remove friend</td></tr>
+<tr><td><span class="mmethod GET">GET</span></td><td>/users/friends</td><td>Friend list (filter by status)</td></tr>
+<tr><td><span class="mmethod POST">POST</span></td><td>/users/friends/:id/invite</td><td>Send watch party invite</td></tr>
+<tr><td><span class="mmethod GET">GET</span></td><td>/users/me/history</td><td>Watch history paginated</td></tr>
+<tr><td><span class="mmethod PATCH">PATCH</span></td><td>/users/me/history/:movieId</td><td>Update watch progress</td></tr>
+<tr><td><span class="mmethod GET">GET</span></td><td>/users/me/recommendations</td><td>AI-powered recommendations</td></tr>
+<tr><td><span class="mmethod GET">GET</span></td><td>/users/me/subscription</td><td>Current plan + limits</td></tr>
+<tr><td><span class="mmethod POST">POST</span></td><td>/users/me/subscription/upgrade</td><td>Initiate upgrade payment</td></tr>
+</table>
+</div></div>
+
+<div class="card"><div class="ch" onclick="T(this)"><span class="ct">gRPC service</span><span class="chev">▼</span></div>
+<div class="cbody on">
+<pre>service UserService {
+  rpc GetUser           (GetUserRequest)          returns (UserProfile);
+  rpc GetUsersByIds     (GetUsersByIdsRequest)     returns (GetUsersByIdsResponse);
+  rpc ValidateMembers   (ValidateMembersRequest)   returns (ValidateMembersResponse);
+  rpc GetWatchHistory   (GetWatchHistoryRequest)   returns (WatchHistoryResponse);
+  rpc UpdateProgress    (UpdateProgressRequest)    returns (Empty);
+  rpc AreFriends        (AreFriendsRequest)        returns (AreFriendsResponse);
+}</pre>
+<p>User profiles cached in Hazelcast (<code>user-profile-cache</code>, TTL 10 min). gRPC calls hit Hazelcast before MySQL.</p>
+</div></div>
+</div>
+
+<!-- MOVIE SERVICE -->
+<div class="sec" id="movie">
+<h2>Movie Service</h2>
+<div class="sub">Catalog, metadata, GraphQL API, categories, search, admin CRUD, AI recommendations feed. Port 8083 / gRPC 9083.</div>
+
+<div class="card"><div class="ch" onclick="T(this)"><span class="ct">MySQL schema</span><span class="chev">▼</span></div>
+<div class="cbody on">
+<pre>-- movie_db
+CREATE TABLE movies (
+  id               VARCHAR(36) PRIMARY KEY,
+  title            VARCHAR(255) NOT NULL,
+  description      TEXT,
+  release_year     SMALLINT,
+  duration_secs    INT,
+  rating           ENUM('U','UA','A','S'),
+  language         VARCHAR(50),
+  thumbnail_url    VARCHAR(512),
+  banner_url       VARCHAR(512),
+  trailer_url      VARCHAR(512),
+  dash_manifest    VARCHAR(512),   -- path for Streaming Service
+  status           ENUM('ACTIVE','INACTIVE','PROCESSING') DEFAULT 'PROCESSING',
+  is_premium       BOOLEAN DEFAULT FALSE,
+  avg_rating       DECIMAL(3,2) DEFAULT 0.00,
+  view_count       BIGINT DEFAULT 0,
+  created_at       DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  updated_at       DATETIME(3),
+  FULLTEXT idx_ft_title_desc (title, description),
+  INDEX idx_status_premium (status, is_premium),
+  INDEX idx_release_year (release_year DESC)
+);
+
+CREATE TABLE categories (
+  id   INT AUTO_INCREMENT PRIMARY KEY,
+  name VARCHAR(100) NOT NULL UNIQUE,
+  slug VARCHAR(100) NOT NULL UNIQUE
+);
+
+CREATE TABLE movie_categories (
+  movie_id    VARCHAR(36) NOT NULL,
+  category_id INT NOT NULL,
+  PRIMARY KEY (movie_id, category_id),
+  INDEX idx_category_movies (category_id)
+);
+
+CREATE TABLE cast_members (
+  id       INT AUTO_INCREMENT PRIMARY KEY,
+  name     VARCHAR(255) NOT NULL,
+  photo_url VARCHAR(512)
+);
+
+CREATE TABLE movie_cast (
+  movie_id      VARCHAR(36) NOT NULL,
+  cast_member_id INT NOT NULL,
+  role_name     VARCHAR(100),
+  billing_order TINYINT,
+  PRIMARY KEY (movie_id, cast_member_id)
+);
+
+CREATE TABLE movie_ratings (
+  user_id    VARCHAR(36) NOT NULL,
+  movie_id   VARCHAR(36) NOT NULL,
+  score      TINYINT NOT NULL CHECK (score BETWEEN 1 AND 10),
+  review     TEXT,
+  created_at DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  PRIMARY KEY (user_id, movie_id)
+);</pre>
+</div></div>
+
+<div class="card"><div class="ch" onclick="T(this)"><span class="ct">GraphQL schema</span><span class="chev">▼</span></div>
+<div class="cbody on">
+<pre>type Query {
+  movies(filter: MovieFilter, page: Int, size: Int): MoviePage!
+  movie(id: ID!): Movie
+  searchMovies(q: String!, limit: Int): [Movie!]!
+  categories: [Category!]!
+  moviesByCategory(slug: String!, page: Int): MoviePage!
+  trendingMovies(limit: Int): [Movie!]!
+  recommendations(userId: ID!): [Movie!]!
+}
+
+type Movie {
+  id: ID!
+  title: String!
+  description: String
+  releaseYear: Int
+  durationSecs: Int
+  rating: ContentRating
+  language: String
+  thumbnailUrl: String
+  bannerUrl: String
+  isPremium: Boolean!
+  avgRating: Float
+  viewCount: Int
+  categories: [Category!]!
+  cast: [CastMember!]!
+  related: [Movie!]!
+}
+
+input MovieFilter {
+  categorySlug: String
+  language: String
+  releaseYearFrom: Int
+  releaseYearTo: Int
+  isPremium: Boolean
+  rating: ContentRating
+  sortBy: MovieSortField
+}</pre>
+<div class="note">Use DataLoader for categories and cast to batch-load and prevent N+1 queries. Movie metadata cached in Hazelcast — 30 min TTL. Invalidate on admin update.</div>
+</div></div>
+
+<div class="card"><div class="ch" onclick="T(this)"><span class="ct">Admin REST endpoints</span><span class="chev">▼</span></div>
+<div class="cbody on">
+<table>
+<tr><th>Method</th><th>Path</th><th>Role</th><th>Description</th></tr>
+<tr><td><span class="mmethod POST">POST</span></td><td>/admin/movies</td><td>ADMIN</td><td>Add movie record, triggers FFmpeg job</td></tr>
+<tr><td><span class="mmethod PATCH">PATCH</span></td><td>/admin/movies/:id</td><td>ADMIN</td><td>Update metadata</td></tr>
+<tr><td><span class="mmethod DELETE">DELETE</span></td><td>/admin/movies/:id</td><td>ADMIN</td><td>Soft delete (status=INACTIVE)</td></tr>
+<tr><td><span class="mmethod GET">GET</span></td><td>/admin/movies</td><td>ADMIN</td><td>Full list with processing status</td></tr>
+<tr><td><span class="mmethod GET">GET</span></td><td>/admin/analytics</td><td>ADMIN</td><td>View counts, top movies, user growth</td></tr>
+<tr><td><span class="mmethod GET">GET</span></td><td>/admin/users</td><td>ADMIN</td><td>User management list</td></tr>
+<tr><td><span class="mmethod PATCH">PATCH</span></td><td>/admin/users/:id/status</td><td>ADMIN</td><td>Suspend / activate account</td></tr>
+</table>
+</div></div>
+</div>
+
+<!-- STREAMING SERVICE -->
+<div class="sec" id="streaming">
+<h2>Streaming Service</h2>
+<div class="sub">Signed stream token issuance, DASH manifest resolution, watch progress sync. Port 8084 / gRPC 9084.</div>
+
+<div class="card"><div class="ch" onclick="T(this)"><span class="ct">How streaming actually works — full flow</span><span class="chev">▼</span></div>
+<div class="cbody on">
+<pre>1. Client → POST /stream/{movieId}/token
+           Auth: Bearer JWT
+           Response: { streamToken, manifestUrl, expiresIn }
+
+2. Client → Nginx (with streamToken in URL or header)
+   GET https://zync.local/dash/{movieId}/manifest.mpd?token=st_xxx
+
+3. Nginx auth_request module → GET /stream/validate?token=st_xxx
+   (Streaming Service validates token in Redis — NO DB call)
+   If valid: 200. If invalid: 401.
+
+4. Nginx serves the .mpd manifest from local disk.
+
+5. Client (dash.js) parses manifest, requests segments:
+   GET /dash/{movieId}/360p/seg_001.m4s?token=st_xxx
+   GET /dash/{movieId}/720p/seg_002.m4s?token=st_xxx
+   Nginx validates each segment request the same way.
+
+6. Client calls PATCH /stream/{movieId}/progress every 30s
+   to save resume position.</pre>
+<div class="warn">NEVER route segment requests through your Spring services. Nginx serves segments directly from disk. The auth_request validation is a lightweight Redis lookup — adds &lt;2ms per segment.</div>
+</div></div>
+
+<div class="card"><div class="ch" onclick="T(this)"><span class="ct">DASH file structure on disk</span><span class="chev">▼</span></div>
+<div class="cbody on">
+<pre>/var/zync/dash/
+└── {movieId}/
+    ├── manifest.mpd
+    ├── 360p/
+    │   ├── init.mp4
+    │   └── seg_001.m4s ... seg_N.m4s
+    ├── 720p/
+    │   ├── init.mp4
+    │   └── seg_001.m4s ... seg_N.m4s
+    └── 1080p/
+        ├── init.mp4
+        └── seg_001.m4s ... seg_N.m4s</pre>
+<p>FFmpeg transcoding command (run as background job when admin uploads movie):</p>
+<pre>ffmpeg -i input.mp4 \
+  -map 0:v -map 0:a -map 0:v -map 0:a -map 0:v -map 0:a \
+  -b:v:0 400k  -s:v:0 640x360  \
+  -b:v:1 1500k -s:v:1 1280x720 \
+  -b:v:2 4000k -s:v:2 1920x1080 \
+  -use_timeline 1 -use_template 1 \
+  -seg_duration 4 \
+  -adaptation_sets "id=0,streams=v id=1,streams=a" \
+  -f dash /var/zync/dash/{movieId}/manifest.mpd</pre>
+</div></div>
+
+<div class="card"><div class="ch" onclick="T(this)"><span class="ct">REST + gRPC endpoints</span><span class="chev">▼</span></div>
+<div class="cbody on">
+<table>
+<tr><th>Method</th><th>Path</th><th>Description</th></tr>
+<tr><td><span class="mmethod POST">POST</span></td><td>/stream/:movieId/token</td><td>Issue signed stream token (4h TTL)</td></tr>
+<tr><td><span class="mmethod GET">GET</span></td><td>/stream/validate</td><td>Called by Nginx auth_request — validates token from Redis</td></tr>
+<tr><td><span class="mmethod GET">GET</span></td><td>/stream/:movieId/progress</td><td>Get resume position</td></tr>
+<tr><td><span class="mmethod PATCH">PATCH</span></td><td>/stream/:movieId/progress</td><td>Update position (every 30s from player)</td></tr>
+</table>
+<pre>// gRPC — called by Watch Party Service
+service StreamingService {
+  rpc IssuePartyToken (IssuePartyTokenRequest) returns (StreamTokenResponse);
+  rpc GetMovieManifest (GetMovieManifestRequest) returns (ManifestResponse);
+}</pre>
+</div></div>
+</div>
+
+<!-- WATCH PARTY -->
+<div class="sec" id="watchparty">
+<h2>Watch Party Service</h2>
+<div class="sub">The most complex service. Room lifecycle, synchronized playback, host management. Port 8085 / gRPC 9085.</div>
+
+<div class="card"><div class="ch" onclick="T(this)"><span class="ct">MySQL schema</span><span class="chev">▼</span></div>
+<div class="cbody on">
+<pre>-- watchparty_db
+CREATE TABLE watch_parties (
+  id              VARCHAR(36) PRIMARY KEY,
+  movie_id        VARCHAR(36) NOT NULL,
+  host_id         VARCHAR(36) NOT NULL,
+  title           VARCHAR(255),
+  password_hash   VARCHAR(255),
+  status          ENUM('WAITING','COUNTDOWN','PLAYING','PAUSED','ENDED') DEFAULT 'WAITING',
+  max_members     TINYINT DEFAULT 10,
+  is_private      BOOLEAN DEFAULT TRUE,
+  expires_at      DATETIME(3) NOT NULL,
+  created_at      DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  ended_at        DATETIME(3),
+  INDEX idx_host (host_id),
+  INDEX idx_status (status),
+  INDEX idx_expires (expires_at)
+);
+
+CREATE TABLE party_members (
+  party_id   VARCHAR(36) NOT NULL,
+  user_id    VARCHAR(36) NOT NULL,
+  is_host    BOOLEAN DEFAULT FALSE,
+  joined_at  DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  left_at    DATETIME(3),
+  kicked_by  VARCHAR(36),
+  PRIMARY KEY (party_id, user_id),
+  INDEX idx_active_members (party_id, left_at)
+);</pre>
+</div></div>
+
+<div class="card"><div class="ch" onclick="T(this)"><span class="ct">Redis live state — the sync engine</span><span class="chev">▼</span></div>
+<div class="cbody on">
+<pre>// Redis Hash: party:{partyId}:state — TTL 4h
+{
+  "isPlaying":      "false",
+  "positionSecs":   "142.500",
+  "lastUpdatedAt":  "2025-01-01T10:05:00Z",
+  "hostId":         "usr_abc123",
+  "movieId":        "mov_xyz",
+  "status":         "PAUSED"
+}
+
+// Redis Set: party:{partyId}:members — TTL 4h
+{ "usr_abc123", "usr_xyz789", "usr_pqr456" }
+
+// Redis String: party:{partyId}:lock — TTL 500ms
+"locked"  ← SETNX distributed lock on join</pre>
+<p>When a new member joins, they receive current state from Redis immediately — no DB query, no sync delay.</p>
+</div></div>
+
+<div class="card"><div class="ch" onclick="T(this)"><span class="ct">WebSocket events — full list</span><span class="chev">▼</span></div>
+<div class="cbody on">
+<table>
+<tr><th>Direction</th><th>Destination</th><th>Event type</th><th>Payload</th></tr>
+<tr><td>Client→Server</td><td>/app/party/{id}/play</td><td>PLAY</td><td><code>{ position: 142.5 }</code></td></tr>
+<tr><td>Client→Server</td><td>/app/party/{id}/pause</td><td>PAUSE</td><td><code>{ position: 142.5 }</code></td></tr>
+<tr><td>Client→Server</td><td>/app/party/{id}/seek</td><td>SEEK</td><td><code>{ position: 300.0 }</code></td></tr>
+<tr><td>Server→All</td><td>/topic/party/{id}</td><td>PLAY</td><td><code>{ position, serverTime, hostId }</code></td></tr>
+<tr><td>Server→All</td><td>/topic/party/{id}</td><td>PAUSE</td><td><code>{ position, serverTime }</code></td></tr>
+<tr><td>Server→All</td><td>/topic/party/{id}</td><td>SEEK</td><td><code>{ position, serverTime }</code></td></tr>
+<tr><td>Server→All</td><td>/topic/party/{id}</td><td>MEMBER_JOINED</td><td><code>{ userId, displayName, avatarUrl }</code></td></tr>
+<tr><td>Server→All</td><td>/topic/party/{id}</td><td>MEMBER_LEFT</td><td><code>{ userId }</code></td></tr>
+<tr><td>Server→All</td><td>/topic/party/{id}</td><td>HOST_CHANGED</td><td><code>{ newHostId, displayName }</code></td></tr>
+<tr><td>Server→All</td><td>/topic/party/{id}</td><td>COUNTDOWN</td><td><code>{ seconds: 3 | 2 | 1 }</code></td></tr>
+<tr><td>Server→All</td><td>/topic/party/{id}</td><td>SYNC_STATE</td><td><code>{ position, isPlaying, serverTime }</code></td></tr>
+<tr><td>Server→One</td><td>/user/queue/party</td><td>KICKED</td><td><code>{ reason }</code></td></tr>
+<tr><td>Server→One</td><td>/user/queue/party</td><td>ROOM_STATE</td><td>Full state on first connect</td></tr>
+</table>
+<div class="note">Drift correction: every PLAY/PAUSE event includes <code>serverTime</code> (epoch ms). Client calculates <code>lag = receivedAt - serverTime</code> and offsets the player position by that lag. This keeps all clients within &lt;200ms of each other.</div>
+</div></div>
+
+<div class="card"><div class="ch" onclick="T(this)"><span class="ct">REST endpoints</span><span class="chev">▼</span></div>
+<div class="cbody on">
+<table>
+<tr><th>Method</th><th>Path</th><th>Description</th></tr>
+<tr><td><span class="mmethod POST">POST</span></td><td>/party</td><td>Create room → returns partyId + invite link</td></tr>
+<tr><td><span class="mmethod POST">POST</span></td><td>/party/:id/join</td><td>Join room (password if private). Redis SETNX lock.</td></tr>
+<tr><td><span class="mmethod POST">POST</span></td><td>/party/:id/leave</td><td>Leave room. Auto-reassign host if needed.</td></tr>
+<tr><td><span class="mmethod GET">GET</span></td><td>/party/:id</td><td>Room details + current member list</td></tr>
+<tr><td><span class="mmethod PATCH">PATCH</span></td><td>/party/:id/host/:userId</td><td>Transfer host (current host only)</td></tr>
+<tr><td><span class="mmethod DELETE">DELETE</span></td><td>/party/:id/members/:userId</td><td>Kick member (host/admin only)</td></tr>
+<tr><td><span class="mmethod DELETE">DELETE</span></td><td>/party/:id</td><td>End party (host or ADMIN)</td></tr>
+<tr><td><span class="mmethod GET">GET</span></td><td>/party/:id/stream-token</td><td>Issue stream token for all members via gRPC to Streaming Service</td></tr>
+</table>
+</div></div>
+
+<div class="card"><div class="ch" onclick="T(this)"><span class="ct">Host disconnection — auto reassignment</span><span class="chev">▼</span></div>
+<div class="cbody on">
+<pre>@EventListener
+void onDisconnect(SessionDisconnectEvent event) {
+  String userId = extractUserId(event);
+  String partyId = getPartyForUser(userId);  // from Redis user-party mapping
+  if (partyId == null) return;
+
+  removeFromRedisMembers(partyId, userId);
+  updatePartyMember(partyId, userId, leftAt = now());
+
+  if (isHost(partyId, userId)) {
+    // Get remaining members sorted by joined_at ASC
+    String newHostId = getEarliestJoinedActiveMember(partyId);
+    if (newHostId != null) {
+      promoteToHost(partyId, newHostId);
+      broadcast(partyId, HOST_CHANGED, { newHostId });
+    } else {
+      // No members left — end the party
+      endParty(partyId);
+    }
+  }
+  broadcast(partyId, MEMBER_LEFT, { userId });
+}</pre>
+</div></div>
+</div>
+
+<!-- CHAT SERVICE -->
+<div class="sec" id="chat">
+<h2>Chat Service</h2>
+<div class="sub">Full design carried from ZYNC-ChatService. Cassandra for messages, Kafka event bridge, STOMP WebSocket.</div>
+
+<div class="card"><div class="ch" onclick="T(this)"><span class="ct">What carries over unchanged</span><span class="chev">▼</span></div>
+<div class="cbody on">
+<ul>
+<li>Complete schema: users, conversations, conversation_members, messages, message_receipts, message_reactions, pinned_messages, polls, poll_options, poll_votes</li>
+<li>All Kafka event types: MESSAGE_CREATED, MESSAGE_EDITED, MESSAGE_DELETED, READ_RECEIPT, REACTION_ADDED, POLL_VOTE</li>
+<li>All WebSocket STOMP destinations: /topic/conversation.{id}, /topic/conversation.{id}.typing, /user/queue/notifications</li>
+<li>ChatEventProducer with manual JSON serialization</li>
+<li>ChatEventConsumer → SimpMessagingTemplate bridge</li>
+<li>PresenceService via SessionConnectedEvent/SessionDisconnectEvent</li>
+<li>Rate limiting interceptor (Free: 60/min, Premium: 300/min)</li>
+</ul>
+</div></div>
+
+<div class="card"><div class="ch" onclick="T(this)"><span class="ct">Cassandra schema for Zync (high-volume)</span><span class="chev">▼</span></div>
+<div class="cbody on">
+<pre>-- Keyspace
+CREATE KEYSPACE zync_chat WITH replication = {
+  'class': 'SimpleStrategy', 'replication_factor': 1
+};  -- increase RF in production
+
+-- Main message store — queried by conversation + time
+CREATE TABLE messages_by_conversation (
+  conversation_id  TEXT,
+  bucket           TEXT,           -- YYYY-MM for time bucketing
+  created_at       TIMESTAMP,
+  message_id       UUID,
+  sender_id        TEXT,
+  content          TEXT,
+  type             TEXT,
+  reply_to_id      UUID,
+  deleted_at       TIMESTAMP,
+  PRIMARY KEY ((conversation_id, bucket), created_at, message_id)
+) WITH CLUSTERING ORDER BY (created_at DESC);
+
+-- Fast single message lookup
+CREATE TABLE messages_by_id (
+  message_id      UUID PRIMARY KEY,
+  conversation_id TEXT,
+  sender_id       TEXT,
+  content         TEXT,
+  created_at      TIMESTAMP,
+  deleted_at      TIMESTAMP
+);</pre>
+<div class="note">Time bucketing (YYYY-MM) prevents unbounded partition growth. Query always includes bucket: last month = current bucket, older = previous bucket. This is the standard Cassandra chat pattern.</div>
+</div></div>
+</div>
+
+<!-- NOTIFICATION SERVICE -->
+<div class="sec" id="notification">
+<h2>Notification Service</h2>
+<div class="sub">Pure Kafka consumer. No REST endpoints, no gRPC server. Sends email, push, and in-app notifications. Port 8087.</div>
+
+<div class="card"><div class="ch" onclick="T(this)"><span class="ct">Kafka topics consumed</span><span class="chev">▼</span></div>
+<div class="cbody on">
+<table>
+<tr><th>Topic</th><th>Event</th><th>Action</th></tr>
+<tr><td>user.events</td><td>USER_REGISTERED</td><td>Send welcome email</td></tr>
+<tr><td>user.events</td><td>FRIEND_REQUEST_SENT</td><td>In-app + push notification</td></tr>
+<tr><td>user.events</td><td>FRIEND_REQUEST_ACCEPTED</td><td>In-app notification</td></tr>
+<tr><td>party.events</td><td>PARTY_INVITE_SENT</td><td>Push + in-app with deep link</td></tr>
+<tr><td>party.events</td><td>PARTY_STARTED</td><td>Push to invited friends</td></tr>
+<tr><td>chat.mentions</td><td>MENTION</td><td>Push + in-app</td></tr>
+<tr><td>chat.messages</td><td>MESSAGE_CREATED (DM only)</td><td>Push if recipient offline</td></tr>
+<tr><td>streaming.events</td><td>MOVIE_ADDED</td><td>Push to subscribed genre users</td></tr>
+<tr><td>auth.events</td><td>NEW_DEVICE_LOGIN</td><td>Security alert email</td></tr>
+</table>
+</div></div>
+
+<div class="card"><div class="ch" onclick="T(this)"><span class="ct">MySQL schema — notification history</span><span class="chev">▼</span></div>
+<div class="cbody on">
+<pre>CREATE TABLE notifications (
+  id           BIGINT AUTO_INCREMENT PRIMARY KEY,
+  user_id      VARCHAR(36) NOT NULL,
+  type         ENUM('MENTION','REACTION','FRIEND_REQUEST',
+                    'PARTY_INVITE','SYSTEM','NEW_MOVIE') NOT NULL,
+  title        VARCHAR(255),
+  body         TEXT,
+  deep_link    VARCHAR(512),
+  read_at      DATETIME(3),
+  created_at   DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  INDEX idx_notif_user (user_id, read_at, created_at DESC)
+);
+
+CREATE TABLE notification_preferences (
+  user_id           VARCHAR(36) PRIMARY KEY,
+  mentions          BOOLEAN DEFAULT TRUE,
+  reactions         BOOLEAN DEFAULT TRUE,
+  friend_requests   BOOLEAN DEFAULT TRUE,
+  party_invites     BOOLEAN DEFAULT TRUE,
+  new_movies        BOOLEAN DEFAULT FALSE,
+  quiet_start       TIME,
+  quiet_end         TIME
+);</pre>
+</div></div>
+</div>
+
+<!-- API GATEWAY -->
+<div class="sec" id="gateway">
+<h2>API Gateway</h2>
+<div class="sub">Spring Cloud Gateway — single entry point. JWT validation, rate limiting, routing, trace injection. Port 8080.</div>
+
+<div class="card"><div class="ch" onclick="T(this)"><span class="ct">Filter chain order</span><span class="chev">▼</span></div>
+<div class="cbody on">
+<pre>Request
+  1. CorsFilter           — preflight OPTIONS handling
+  2. ApiVersionFilter     — Accept-Version header validation
+  3. TraceFilter          — generate/inject traceparent header
+  4. RateLimitFilter      — IP + user sliding window (Redis)
+  5. JwtAuthFilter        — validate JWT → attach userId/role to headers
+  6. RouteFilter          — load-balance to target service via Eureka
+  7. CircuitBreakerFilter — Resilience4j per-route circuit breaker
+Response
+  8. ResponseHeaderFilter — attach X-Request-ID, X-RateLimit-*, X-API-Version</pre>
+</div></div>
+
+<div class="card"><div class="ch" onclick="T(this)"><span class="ct">Route configuration</span><span class="chev">▼</span></div>
+<div class="cbody on">
+<pre>spring:
+  cloud:
+    gateway:
+      routes:
+        - id: auth-service
+          uri: lb://ZYNC-AUTH-SERVICE
+          predicates: [Path=/auth/**]
+          filters: [name: CircuitBreaker, args: {name: auth-cb}]
+
+        - id: movie-graphql
+          uri: lb://ZYNC-MOVIE-SERVICE
+          predicates: [Path=/graphql]
+          filters: [JwtAuthFilter, name: CircuitBreaker, args: {name: movie-cb}]
+
+        - id: movie-rest
+          uri: lb://ZYNC-MOVIE-SERVICE
+          predicates: [Path=/movies/**, /admin/**]
+          filters: [JwtAuthFilter, RateLimitFilter]
+
+        - id: streaming-service
+          uri: lb://ZYNC-STREAMING-SERVICE
+          predicates: [Path=/stream/**]
+          filters: [JwtAuthFilter, RateLimitFilter=streaming]
+
+        - id: watchparty-service
+          uri: lb://ZYNC-WATCHPARTY-SERVICE
+          predicates: [Path=/party/**, /ws/party/**]
+          filters: [JwtAuthFilter]
+
+        - id: chat-service
+          uri: lb://ZYNC-CHAT-SERVICE
+          predicates: [Path=/conversations/**, /ws/chat/**]
+          filters: [JwtAuthFilter, RateLimitFilter=chat]
+
+        - id: user-service
+          uri: lb://ZYNC-USER-SERVICE
+          predicates: [Path=/users/**]
+          filters: [JwtAuthFilter]</pre>
+</div></div>
+
+<div class="card"><div class="ch" onclick="T(this)"><span class="ct">Downstream headers injected after JWT validation</span><span class="chev">▼</span></div>
+<div class="cbody on">
+<pre>X-User-ID:    usr_abc123        ← services trust this, don't re-validate JWT
+X-User-Role:  PREMIUM
+X-Device-ID:  dev_xyz789
+X-Trace-ID:   a1b2c3d4e5f6...   ← W3C traceparent
+X-Request-ID: 550e8400-...      ← client-generated idempotency key</pre>
+<div class="note">Services never re-parse the JWT. They read X-User-ID and X-User-Role from gateway-injected headers. This removes JWT validation overhead from every downstream service.</div>
+</div></div>
+</div>
+
+<!-- RESILIENCE -->
+<div class="sec" id="resilience">
+<h2>Resilience4j</h2>
+<div class="sub">Circuit breakers, retries, rate limiters, and fallbacks. Applied at Gateway and each service's gRPC client.</div>
+
+<div class="card"><div class="ch" onclick="T(this)"><span class="ct">Circuit breaker config per service</span><span class="chev">▼</span></div>
+<div class="cbody on">
+<pre>resilience4j:
+  circuitbreaker:
+    instances:
+      auth-service-cb:
+        slidingWindowSize: 10
+        failureRateThreshold: 50        # open after 50% failure rate
+        waitDurationInOpenState: 30s    # wait before half-open
+        permittedCallsInHalfOpenState: 3
+        recordExceptions:
+          - io.grpc.StatusRuntimeException
+          - java.net.ConnectException
+
+      movie-service-cb:
+        slidingWindowSize: 20
+        failureRateThreshold: 40
+        waitDurationInOpenState: 20s
+
+      streaming-service-cb:
+        slidingWindowSize: 10
+        failureRateThreshold: 30        # tighter — streaming failures hurt UX
+        waitDurationInOpenState: 15s</pre>
+</div></div>
+
+<div class="card"><div class="ch" onclick="T(this)"><span class="ct">Retry config — Kafka producers and gRPC calls</span><span class="chev">▼</span></div>
+<div class="cbody on">
+<pre>resilience4j:
+  retry:
+    instances:
+      grpc-retry:
+        maxAttempts: 3
+        waitDuration: 200ms
+        enableExponentialBackoff: true
+        exponentialBackoffMultiplier: 2
+        retryExceptions:
+          - io.grpc.StatusRuntimeException
+        ignoreExceptions:
+          - io.grpc.StatusRuntimeException  # INVALID_ARGUMENT — don't retry 400s
+
+      kafka-producer-retry:
+        maxAttempts: 5
+        waitDuration: 500ms
+        enableExponentialBackoff: true</pre>
+</div></div>
+
+<div class="card"><div class="ch" onclick="T(this)"><span class="ct">Fallback strategies — what to do when a service is down</span><span class="chev">▼</span></div>
+<div class="cbody on">
+<table>
+<tr><th>Failed service</th><th>Fallback action</th></tr>
+<tr><td>Auth Service (ValidateToken)</td><td>Return 503 — cannot authenticate without auth service. No fallback possible.</td></tr>
+<tr><td>Movie Service (catalog)</td><td>Return cached Hazelcast data if available. If not, return 503 with retry hint.</td></tr>
+<tr><td>Streaming Service (token issue)</td><td>Return 503. Do not allow streaming without a valid token.</td></tr>
+<tr><td>User Service (GetUser)</td><td>Return minimal profile from JWT claims (userId, role). Skip avatar/displayName.</td></tr>
+<tr><td>Notification Service (Kafka)</td><td>Log the failed event to a dead-letter topic (notification.dlq). Retry consumer picks up.</td></tr>
+<tr><td>Watch Party (host disconnect)</td><td>Auto-promote next member. If all gone, end party and persist state to MySQL.</td></tr>
+</table>
+</div></div>
+</div>
+
+<!-- OBSERVABILITY -->
+<div class="sec" id="observability">
+<h2>Observability</h2>
+<div class="sub">Distributed tracing, structured logging, and metrics — across all 7 services.</div>
+
+<div class="card"><div class="ch" onclick="T(this)"><span class="ct">Structured log format — every service, every line</span><span class="chev">▼</span></div>
+<div class="cbody on">
+<pre>{
+  "timestamp":   "2025-01-01T10:05:00.123Z",
+  "level":       "INFO",
+  "service":     "watch-party-service",
+  "traceId":     "a1b2c3d4e5f60000a1b2c3d4e5f60000",
+  "spanId":      "00f067aa0ba902b7",
+  "requestId":   "550e8400-e29b-41d4-a716-446655440000",
+  "userId":      "usr_abc123",
+  "partyId":     "party_xyz",
+  "event":       "HOST_PROMOTED",
+  "newHostId":   "usr_xyz789",
+  "durationMs":  4
+}</pre>
+<p>MDC (Mapped Diagnostic Context) populates traceId, spanId, requestId, userId on every thread. OpenTelemetry Java agent does this automatically for HTTP and gRPC threads. Add userId manually in your filter after JWT extraction.</p>
+</div></div>
+
+<div class="card"><div class="ch" onclick="T(this)"><span class="ct">Key metrics to expose per service</span><span class="chev">▼</span></div>
+<div class="cbody on">
+<table>
+<tr><th>Metric</th><th>Type</th><th>Alert threshold</th></tr>
+<tr><td>http_request_duration_ms</td><td>Histogram</td><td>p99 &gt; 500ms</td></tr>
+<tr><td>grpc_call_duration_ms</td><td>Histogram</td><td>p99 &gt; 100ms</td></tr>
+<tr><td>kafka_consumer_lag</td><td>Gauge</td><td>&gt; 1000 messages</td></tr>
+<tr><td>circuit_breaker_state</td><td>Gauge</td><td>state = OPEN</td></tr>
+<tr><td>active_watch_parties</td><td>Gauge</td><td>—</td></tr>
+<tr><td>active_ws_connections</td><td>Gauge</td><td>—</td></tr>
+<tr><td>stream_token_issued_total</td><td>Counter</td><td>—</td></tr>
+<tr><td>jvm_memory_used_bytes</td><td>Gauge</td><td>&gt; 80% heap</td></tr>
+<tr><td>db_pool_active_connections</td><td>Gauge</td><td>&gt; 80% pool size</td></tr>
+</table>
+</div></div>
+</div>
+
+<!-- gRPC CONTRACTS -->
+<div class="sec" id="grpc">
+<h2>gRPC contracts — zync-proto module</h2>
+<div class="sub">All .proto files live in the shared zync-proto Maven module. Every service depends on it.</div>
+
+<div class="card"><div class="ch" onclick="T(this)"><span class="ct">Complete proto definitions</span><span class="chev">▼</span></div>
+<div class="cbody on">
+<pre>// auth.proto
+service AuthService {
+  rpc ValidateToken  (ValidateTokenRequest)  returns (TokenClaims);
+  rpc GetUserRole    (GetUserRoleRequest)     returns (UserRoleResponse);
+}
+
+// user.proto
+service UserService {
+  rpc GetUser          (GetUserRequest)        returns (UserProfile);
+  rpc GetUsersByIds    (GetUsersByIdsRequest)   returns (GetUsersByIdsResponse);
+  rpc ValidateMembers  (ValidateMembersRequest) returns (ValidateMembersResponse);
+  rpc GetWatchHistory  (GetWatchHistoryRequest) returns (WatchHistoryResponse);
+  rpc UpdateProgress   (UpdateProgressRequest)  returns (Empty);
+  rpc AreFriends       (AreFriendsRequest)      returns (AreFriendsResponse);
+}
+
+// movie.proto
+service MovieService {
+  rpc GetMovie         (GetMovieRequest)        returns (MovieResponse);
+  rpc GetMoviesByIds   (GetMoviesByIdsRequest)  returns (GetMoviesByIdsResponse);
+  rpc GetDashManifest  (GetDashManifestRequest) returns (DashManifestResponse);
+}
+
+// streaming.proto
+service StreamingService {
+  rpc IssuePartyToken  (IssuePartyTokenRequest) returns (StreamTokenResponse);
+  rpc ValidateToken    (ValidateTokenRequest)    returns (ValidateTokenResponse);
+  rpc GetMovieManifest (GetMovieManifestRequest) returns (ManifestResponse);
+}</pre>
+</div></div>
+</div>
+
+<!-- KAFKA -->
+<div class="sec" id="kafka">
+<h2>Kafka topology</h2>
+<div class="sub">KRaft mode — no ZooKeeper. 8 topics covering all async event flows.</div>
+
+<div class="card"><div class="ch" onclick="T(this)"><span class="ct">Topic definitions</span><span class="chev">▼</span></div>
+<div class="cbody on">
+<table>
+<tr><th>Topic</th><th>Partitions</th><th>Key</th><th>Producer</th><th>Consumer</th></tr>
+<tr><td>chat.messages</td><td>6</td><td>conversationId</td><td>Chat</td><td>Chat (WS bridge)</td></tr>
+<tr><td>chat.messages.deleted</td><td>3</td><td>conversationId</td><td>Chat</td><td>Chat (WS bridge)</td></tr>
+<tr><td>chat.messages.edited</td><td>3</td><td>conversationId</td><td>Chat</td><td>Chat (WS bridge)</td></tr>
+<tr><td>chat.read-receipts</td><td>3</td><td>conversationId</td><td>Chat</td><td>Chat (WS bridge)</td></tr>
+<tr><td>chat.mentions</td><td>3</td><td>mentionedUserId</td><td>Chat</td><td>Notification</td></tr>
+<tr><td>user.events</td><td>3</td><td>userId</td><td>Auth, User</td><td>Notification</td></tr>
+<tr><td>party.events</td><td>3</td><td>partyId</td><td>Watch Party</td><td>Notification</td></tr>
+<tr><td>streaming.events</td><td>3</td><td>movieId</td><td>Streaming</td><td>Notification, Analytics</td></tr>
+<tr><td>notification.dlq</td><td>1</td><td>—</td><td>Notification</td><td>Notification (retry)</td></tr>
+<tr><td>analytics.events</td><td>6</td><td>userId</td><td>All services</td><td>Analytics (future)</td></tr>
+</table>
+<div class="note">Trace headers are injected into every Kafka record header: traceparent, x-request-id, x-source-service. This continues the distributed trace across async hops.</div>
+</div></div>
+</div>
+
+<!-- AI -->
+<div class="sec" id="ai">
+<h2>AI — Ollama + MCP recommendations</h2>
+<div class="sub">Context-aware personalized movie recommendations using local LLM. No external API calls.</div>
+
+<div class="card"><div class="ch" onclick="T(this)"><span class="ct">Architecture — how it works</span><span class="chev">▼</span></div>
+<div class="cbody on">
+<pre>GET /users/me/recommendations
+  ↓
+User Service:
+  1. Fetch user watch history (last 20 movies) from MySQL
+  2. Fetch genre/category preferences
+  3. Build context prompt for Ollama
+  4. POST http://ollama:11434/api/generate
+  5. Parse response → movie IDs to recommend
+  6. Fetch movie details from Movie Service (gRPC)
+  7. Return enriched recommendations</pre>
+<pre>// Prompt template
+String prompt = """
+You are a movie recommendation engine.
+User's recently watched: %s
+Preferred genres: %s
+Avoid: movies they have completed (rating > 7 = loved it)
+Return ONLY a JSON array of movie titles matching our catalog.
+Catalog excerpt: %s
+""".formatted(watchHistory, genres, catalogSample);</pre>
+<div class="note">Cache AI recommendations in Redis per userId for 1 hour. Ollama with llama3 or mistral runs locally — no GPU required for inference at this scale. MCP (Model Context Protocol) lets you expose movie catalog data as structured context tools Ollama can query.</div>
+</div></div>
+
+<div class="card"><div class="ch" onclick="T(this)"><span class="ct">Ollama setup</span><span class="chev">▼</span></div>
+<div class="cbody on">
+<pre># docker-compose addition
+ollama:
+  image: ollama/ollama
+  ports:
+    - "11434:11434"
+  volumes:
+    - ollama_models:/root/.ollama
+  environment:
+    - OLLAMA_HOST=0.0.0.0
+
+# Pull model on first run
+docker exec -it ollama ollama pull llama3</pre>
+</div></div>
+</div>
+
+<!-- ADMIN -->
+<div class="sec" id="admin">
+<h2>Admin Panel</h2>
+<div class="sub">Angular-based admin dashboard. Role: ADMIN only. Routed through API Gateway with role check.</div>
+
+<div class="card"><div class="ch" onclick="T(this)"><span class="ct">Features + backing endpoints</span><span class="chev">▼</span></div>
+<div class="cbody on">
+<table>
+<tr><th>Feature</th><th>Endpoint</th><th>Service</th></tr>
+<tr><td>Movie catalog management</td><td>GET/POST/PATCH/DELETE /admin/movies</td><td>Movie</td></tr>
+<tr><td>Category management</td><td>GET/POST /admin/categories</td><td>Movie</td></tr>
+<tr><td>User management</td><td>GET /admin/users, PATCH /admin/users/:id/status</td><td>User</td></tr>
+<tr><td>Subscription reports</td><td>GET /admin/subscriptions/report</td><td>User</td></tr>
+<tr><td>Platform analytics</td><td>GET /admin/analytics</td><td>Movie + Streaming</td></tr>
+<tr><td>Notification broadcast</td><td>POST /admin/notifications/broadcast</td><td>Notification</td></tr>
+<tr><td>Service health</td><td>GET /actuator/health (per service)</td><td>All</td></tr>
+<tr><td>Movie upload + transcode</td><td>POST /admin/movies/upload → triggers FFmpeg job</td><td>Movie + Streaming</td></tr>
+</table>
+<p>Admin routes are protected at Gateway level: <code>@PreAuthorize("hasRole('ADMIN')")</code> on all /admin/** controllers. X-User-Role: ADMIN header injected by Gateway after JWT validation.</p>
+</div></div>
+</div>
+
+<!-- ROADMAP -->
+<div class="sec" id="roadmap">
+<h2>Build roadmap — 6 phases</h2>
+<div class="sub">Dependency-ordered. Each phase produces working, testable software.</div>
+
+<div class="card"><div class="ch" onclick="T(this)"><span class="ct">Phase 1 — Foundation (Weeks 1–4)</span><span class="chev">▼</span></div>
+<div class="cbody on">
+<div class="phase-bar"><span style="min-width:180px;color:var(--color-text-secondary);font-size:12px">Maven multi-module setup</span><div class="bar-track"><div class="bar-fill" style="width:100%;background:#1D9E75"></div></div><span style="min-width:40px;text-align:right">3d</span></div>
+<div class="phase-bar"><span style="min-width:180px;color:var(--color-text-secondary);font-size:12px">Docker Compose — all infra</span><div class="bar-track"><div class="bar-fill" style="width:100%;background:#1D9E75"></div></div><span style="min-width:40px;text-align:right">2d</span></div>
+<div class="phase-bar"><span style="min-width:180px;color:var(--color-text-secondary);font-size:12px">Eureka + config server</span><div class="bar-track"><div class="bar-fill" style="width:100%;background:#1D9E75"></div></div><span style="min-width:40px;text-align:right">2d</span></div>
+<div class="phase-bar"><span style="min-width:180px;color:var(--color-text-secondary);font-size:12px">zync-proto module + stubs</span><div class="bar-track"><div class="bar-fill" style="width:100%;background:#1D9E75"></div></div><span style="min-width:40px;text-align:right">2d</span></div>
+<div class="phase-bar"><span style="min-width:180px;color:var(--color-text-secondary);font-size:12px">OpenTelemetry + logging</span><div class="bar-track"><div class="bar-fill" style="width:100%;background:#1D9E75"></div></div><span style="min-width:40px;text-align:right">2d</span></div>
+<div class="phase-bar"><span style="min-width:180px;color:var(--color-text-secondary);font-size:12px">Auth Service (full)</span><div class="bar-track"><div class="bar-fill" style="width:100%;background:#1D9E75"></div></div><span style="min-width:40px;text-align:right">5d</span></div>
+<div class="phase-bar"><span style="min-width:180px;color:var(--color-text-secondary);font-size:12px">API Gateway (JWT + routing)</span><div class="bar-track"><div class="bar-fill" style="width:100%;background:#1D9E75"></div></div><span style="min-width:40px;text-align:right">4d</span></div>
+<div class="phase-bar"><span style="min-width:180px;color:var(--color-text-secondary);font-size:12px">User Service (profiles + friends)</span><div class="bar-track"><div class="bar-fill" style="width:100%;background:#1D9E75"></div></div><span style="min-width:40px;text-align:right">4d</span></div>
+<div class="note">Deliverable: working auth flow end-to-end. Register → OTP verify → login → JWT → profile fetch.</div>
+</div></div>
+
+<div class="card"><div class="ch" onclick="T(this)"><span class="ct">Phase 2 — Movie catalog + streaming (Weeks 5–9)</span><span class="chev">▼</span></div>
+<div class="cbody on">
+<div class="phase-bar"><span style="min-width:180px;color:var(--color-text-secondary);font-size:12px">Movie Service REST + schema</span><div class="bar-track"><div class="bar-fill" style="width:100%;background:#378ADD"></div></div><span style="min-width:40px;text-align:right">4d</span></div>
+<div class="phase-bar"><span style="min-width:180px;color:var(--color-text-secondary);font-size:12px">GraphQL schema + DataLoaders</span><div class="bar-track"><div class="bar-fill" style="width:100%;background:#378ADD"></div></div><span style="min-width:40px;text-align:right">4d</span></div>
+<div class="phase-bar"><span style="min-width:180px;color:var(--color-text-secondary);font-size:12px">Hazelcast movie cache</span><div class="bar-track"><div class="bar-fill" style="width:100%;background:#378ADD"></div></div><span style="min-width:40px;text-align:right">2d</span></div>
+<div class="phase-bar"><span style="min-width:180px;color:var(--color-text-secondary);font-size:12px">FFmpeg transcoding pipeline</span><div class="bar-track"><div class="bar-fill" style="width:100%;background:#378ADD"></div></div><span style="min-width:40px;text-align:right">5d</span></div>
+<div class="phase-bar"><span style="min-width:180px;color:var(--color-text-secondary);font-size:12px">Nginx DASH config + signed tokens</span><div class="bar-track"><div class="bar-fill" style="width:100%;background:#378ADD"></div></div><span style="min-width:40px;text-align:right">3d</span></div>
+<div class="phase-bar"><span style="min-width:180px;color:var(--color-text-secondary);font-size:12px">Streaming Service</span><div class="bar-track"><div class="bar-fill" style="width:100%;background:#378ADD"></div></div><span style="min-width:40px;text-align:right">3d</span></div>
+<div class="phase-bar"><span style="min-width:180px;color:var(--color-text-secondary);font-size:12px">Angular player + dash.js integration</span><div class="bar-track"><div class="bar-fill" style="width:100%;background:#378ADD"></div></div><span style="min-width:40px;text-align:right">4d</span></div>
+<div class="note">Deliverable: browse catalog via GraphQL, click movie, stream DASH video with adaptive bitrate.</div>
+</div></div>
+
+<div class="card"><div class="ch" onclick="T(this)"><span class="ct">Phase 3 — Chat + WebSocket layer (Weeks 10–12)</span><span class="chev">▼</span></div>
+<div class="cbody on">
+<div class="phase-bar"><span style="min-width:180px;color:var(--color-text-secondary);font-size:12px">Kafka KRaft + topic setup</span><div class="bar-track"><div class="bar-fill" style="width:100%;background:#BA7517"></div></div><span style="min-width:40px;text-align:right">2d</span></div>
+<div class="phase-bar"><span style="min-width:180px;color:var(--color-text-secondary);font-size:12px">Chat Service (from ZYNC design)</span><div class="bar-track"><div class="bar-fill" style="width:100%;background:#BA7517"></div></div><span style="min-width:40px;text-align:right">5d</span></div>
+<div class="phase-bar"><span style="min-width:180px;color:var(--color-text-secondary);font-size:12px">Cassandra schema + integration</span><div class="bar-track"><div class="bar-fill" style="width:100%;background:#BA7517"></div></div><span style="min-width:40px;text-align:right">4d</span></div>
+<div class="phase-bar"><span style="min-width:180px;color:var(--color-text-secondary);font-size:12px">Angular chat UI</span><div class="bar-track"><div class="bar-fill" style="width:100%;background:#BA7517"></div></div><span style="min-width:40px;text-align:right">3d</span></div>
+<div class="note">Deliverable: real-time 1-1 and group chat working. Message history loads from Cassandra.</div>
+</div></div>
+
+<div class="card"><div class="ch" onclick="T(this)"><span class="ct">Phase 4 — Watch Party (Weeks 13–17)</span><span class="chev">▼</span></div>
+<div class="cbody on">
+<div class="phase-bar"><span style="min-width:180px;color:var(--color-text-secondary);font-size:12px">Room lifecycle REST API</span><div class="bar-track"><div class="bar-fill" style="width:100%;background:#D85A30"></div></div><span style="min-width:40px;text-align:right">3d</span></div>
+<div class="phase-bar"><span style="min-width:180px;color:var(--color-text-secondary);font-size:12px">Redis state + distributed lock</span><div class="bar-track"><div class="bar-fill" style="width:100%;background:#D85A30"></div></div><span style="min-width:40px;text-align:right">3d</span></div>
+<div class="phase-bar"><span style="min-width:180px;color:var(--color-text-secondary);font-size:12px">STOMP sync engine (PLAY/PAUSE/SEEK)</span><div class="bar-track"><div class="bar-fill" style="width:100%;background:#D85A30"></div></div><span style="min-width:40px;text-align:right">4d</span></div>
+<div class="phase-bar"><span style="min-width:180px;color:var(--color-text-secondary);font-size:12px">Host management + auto-reassign</span><div class="bar-track"><div class="bar-fill" style="width:100%;background:#D85A30"></div></div><span style="min-width:40px;text-align:right">3d</span></div>
+<div class="phase-bar"><span style="min-width:180px;color:var(--color-text-secondary);font-size:12px">Countdown + drift correction</span><div class="bar-track"><div class="bar-fill" style="width:100%;background:#D85A30"></div></div><span style="min-width:40px;text-align:right">3d</span></div>
+<div class="phase-bar"><span style="min-width:180px;color:var(--color-text-secondary);font-size:12px">Angular watch party UI + player sync</span><div class="bar-track"><div class="bar-fill" style="width:100%;background:#D85A30"></div></div><span style="min-width:40px;text-align:right">5d</span></div>
+<div class="phase-bar"><span style="min-width:180px;color:var(--color-text-secondary);font-size:12px">Integration + edge case testing</span><div class="bar-track"><div class="bar-fill" style="width:100%;background:#D85A30"></div></div><span style="min-width:40px;text-align:right">3d</span></div>
+<div class="note">Deliverable: full watch party — create room, join, sync play/pause/seek across all members in real time.</div>
+</div></div>
+
+<div class="card"><div class="ch" onclick="T(this)"><span class="ct">Phase 5 — Notifications + AI + Admin (Weeks 18–21)</span><span class="chev">▼</span></div>
+<div class="cbody on">
+<div class="phase-bar"><span style="min-width:180px;color:var(--color-text-secondary);font-size:12px">Notification Service (all consumers)</span><div class="bar-track"><div class="bar-fill" style="width:100%;background:#534AB7"></div></div><span style="min-width:40px;text-align:right">4d</span></div>
+<div class="phase-bar"><span style="min-width:180px;color:var(--color-text-secondary);font-size:12px">Ollama + recommendation endpoint</span><div class="bar-track"><div class="bar-fill" style="width:100%;background:#534AB7"></div></div><span style="min-width:40px;text-align:right">4d</span></div>
+<div class="phase-bar"><span style="min-width:180px;color:var(--color-text-secondary);font-size:12px">Admin panel (Angular)</span><div class="bar-track"><div class="bar-fill" style="width:100%;background:#534AB7"></div></div><span style="min-width:40px;text-align:right">5d</span></div>
+<div class="phase-bar"><span style="min-width:180px;color:var(--color-text-secondary);font-size:12px">Subscription + payment flow</span><div class="bar-track"><div class="bar-fill" style="width:100%;background:#534AB7"></div></div><span style="min-width:40px;text-align:right">3d</span></div>
+<div class="note">Deliverable: push notifications on mention/invite, AI recommendations on home screen, full admin panel.</div>
+</div></div>
+
+<div class="card"><div class="ch" onclick="T(this)"><span class="ct">Phase 6 — Resilience + Observability + Polish (Weeks 22–24)</span><span class="chev">▼</span></div>
+<div class="cbody on">
+<div class="phase-bar"><span style="min-width:180px;color:var(--color-text-secondary);font-size:12px">Resilience4j on all gRPC clients</span><div class="bar-track"><div class="bar-fill" style="width:100%;background:#888780"></div></div><span style="min-width:40px;text-align:right">3d</span></div>
+<div class="phase-bar"><span style="min-width:180px;color:var(--color-text-secondary);font-size:12px">Prometheus + Grafana dashboards</span><div class="bar-track"><div class="bar-fill" style="width:100%;background:#888780"></div></div><span style="min-width:40px;text-align:right">2d</span></div>
+<div class="phase-bar"><span style="min-width:180px;color:var(--color-text-secondary);font-size:12px">MySQL query tuning (EXPLAIN all heavy queries)</span><div class="bar-track"><div class="bar-fill" style="width:100%;background:#888780"></div></div><span style="min-width:40px;text-align:right">3d</span></div>
+<div class="phase-bar"><span style="min-width:180px;color:var(--color-text-secondary);font-size:12px">End-to-end integration tests</span><div class="bar-track"><div class="bar-fill" style="width:100%;background:#888780"></div></div><span style="min-width:40px;text-align:right">4d</span></div>
+<div class="phase-bar"><span style="min-width:180px;color:var(--color-text-secondary);font-size:12px">Load testing (k6 or Gatling)</span><div class="bar-track"><div class="bar-fill" style="width:100%;background:#888780"></div></div><span style="min-width:40px;text-align:right">2d</span></div>
+<div class="note">Deliverable: production-ready system with circuit breakers active, all services monitored, slow queries resolved.</div>
+</div></div>
+</div>
+
+<!-- ETA -->
+<div class="sec" id="eta">
+<h2>ETA + risks</h2>
+<div class="sub">Realistic timeline for one developer working full-time.</div>
+
+<div class="card"><div class="ch" onclick="T(this)"><span class="ct">Phase summary</span><span class="chev">▼</span></div>
+<div class="cbody on">
+<table>
+<tr><th>Phase</th><th>Weeks</th><th>Deliverable</th></tr>
+<tr><td>1 — Foundation</td><td>1–4</td><td>Auth + Gateway + User working end-to-end</td></tr>
+<tr><td>2 — Catalog + Streaming</td><td>5–9</td><td>Browse movies, stream DASH video</td></tr>
+<tr><td>3 — Chat</td><td>10–12</td><td>Real-time 1-1 and group messaging</td></tr>
+<tr><td>4 — Watch Party</td><td>13–17</td><td>Synchronized playback across users</td></tr>
+<tr><td>5 — Notifications + AI + Admin</td><td>18–21</td><td>Full feature set complete</td></tr>
+<tr><td>6 — Resilience + Polish</td><td>22–24</td><td>Production-ready</td></tr>
+</table>
+<div style="display:flex;justify-content:space-between;align-items:center;margin-top:14px;padding:12px 14px;background:var(--color-background-secondary);border-radius:var(--border-radius-md);border:0.5px solid var(--color-border-tertiary)">
+<div><div style="font-size:14px;font-weight:500;font-family:var(--font-sans)">Total ETA</div><div style="font-size:12px;color:var(--color-text-secondary);font-family:var(--font-sans)">solo, full-time, prior Spring Boot experience</div></div>
+<div style="text-align:right"><div style="font-size:22px;font-weight:500;font-family:var(--font-sans)">22–28 weeks</div><div style="font-size:12px;color:var(--color-text-secondary);font-family:var(--font-sans)">5.5–7 months</div></div>
+</div>
+</div></div>
+
+<div class="card"><div class="ch" onclick="T(this)"><span class="ct">Risk table — what will slow you down</span><span class="chev">▼</span></div>
+<div class="cbody on">
+<table>
+<tr><th>Risk</th><th>Likelihood</th><th>Impact</th><th>Mitigation</th></tr>
+<tr><td>FFmpeg DASH pipeline complexity</td><td>High</td><td>+1 week</td><td>Start with single bitrate, add adaptive later</td></tr>
+<tr><td>Cassandra data modeling learning curve</td><td>High</td><td>+1 week</td><td>Design schema around queries first, read the Cassandra data model docs before touching code</td></tr>
+<tr><td>Watch party client sync drift</td><td>High</td><td>+2 weeks</td><td>Budget extra time, test with simulated latency (tc netem)</td></tr>
+<tr><td>GraphQL N+1 problems</td><td>Medium</td><td>+3 days</td><td>DataLoader from day one — don't add it later</td></tr>
+<tr><td>Nginx auth_request Lua scripting</td><td>Medium</td><td>+2 days</td><td>Use nginx's built-in auth_request module — no Lua needed</td></tr>
+<tr><td>gRPC + Spring Boot version conflicts</td><td>Medium</td><td>+2 days</td><td>Pin grpc-java 1.64 + protobuf 4.x — they must match</td></tr>
+<tr><td>Ollama recommendation quality</td><td>Medium</td><td>0 weeks</td><td>This is a best-effort feature — degrade gracefully to genre-based fallback</td></tr>
+</table>
+</div></div>
+
+<div class="card"><div class="ch" onclick="T(this)"><span class="ct">For the resume — what to highlight</span><span class="chev">▼</span></div>
+<div class="cbody on">
+<ul>
+<li>7-service microservices architecture with Eureka service discovery, gRPC inter-service communication, and distributed tracing via OpenTelemetry</li>
+<li>Real-time synchronized watch party using STOMP WebSocket with Redis-backed state and drift correction algorithm</li>
+<li>MPEG-DASH adaptive bitrate streaming via Nginx with signed token auth — zero video traffic through Spring services</li>
+<li>GraphQL API for flexible movie catalog queries with DataLoader batching (eliminated N+1, ~70% query reduction)</li>
+<li>Event-driven notification pipeline via Kafka KRaft — decoupled, retryable, observable</li>
+<li>Resilience4j circuit breakers on all gRPC clients with service-specific fallback strategies</li>
+<li>AI-powered recommendations using local Ollama LLM with user watch history context</li>
+<li>MySQL query tuning — FULLTEXT indexes, composite indexes, EXPLAIN plan analysis, 70% improvement on heavy joins</li>
+</ul>
+</div></div>
+</div>
+
+</div>
+</div>
+<script>
+function S(id,el){
+  document.querySelectorAll('.sec').forEach(s=>s.classList.remove('on'));
+  document.querySelectorAll('.ni').forEach(n=>n.classList.remove('on'));
+  document.getElementById(id).classList.add('on');
+  el.classList.add('on');
+}
+function T(head){
+  const body=head.nextElementSibling;
+  const ch=head.querySelector('.chev');
+  const o=body.classList.toggle('on');
+  ch.classList.toggle('on',o);
+}
+</script>

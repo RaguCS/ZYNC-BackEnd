@@ -1,0 +1,1806 @@
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font-mono,monospace);font-size:13px;color:var(--color-text-primary)}
+.wrap{display:flex;gap:0;min-height:600px}
+.sidebar{width:200px;flex-shrink:0;border-right:0.5px solid var(--color-border-tertiary);padding:12px 0}
+.nav-item{padding:7px 16px;cursor:pointer;font-size:12px;color:var(--color-text-secondary);border-left:2px solid transparent;transition:all .15s}
+.nav-item:hover{color:var(--color-text-primary);background:var(--color-background-secondary)}
+.nav-item.active{color:var(--color-text-primary);border-left-color:var(--color-border-primary);background:var(--color-background-secondary);font-weight:500}
+.nav-label{padding:12px 16px 4px;font-size:11px;color:var(--color-text-tertiary);text-transform:uppercase;letter-spacing:.06em}
+.content{flex:1;padding:20px;overflow:auto;min-width:0}
+.section{display:none}.section.active{display:block}
+.ep{border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);margin-bottom:16px;overflow:hidden}
+.ep-head{display:flex;align-items:center;gap:10px;padding:12px 16px;cursor:pointer;background:var(--color-background-secondary);user-select:none}
+.ep-head:hover{background:var(--color-background-tertiary)}
+.method{font-size:11px;font-weight:500;padding:3px 8px;border-radius:4px;min-width:54px;text-align:center;font-family:var(--font-mono)}
+.GET{background:#E1F5EE;color:#0F6E56}.POST{background:#E6F1FB;color:#0C447C}.PATCH{background:#FAEEDA;color:#633806}.DELETE{background:#FCEBEB;color:#791F1F}.WS{background:#EEEDFE;color:#3C3489}
+.ep-path{font-family:var(--font-mono);font-size:13px;color:var(--color-text-primary);flex:1}
+.ep-desc{font-size:12px;color:var(--color-text-secondary);margin-left:auto}
+.ep-body{display:none;border-top:0.5px solid var(--color-border-tertiary)}
+.ep-body.open{display:block}
+.tab-row{display:flex;border-bottom:0.5px solid var(--color-border-tertiary);background:var(--color-background-primary)}
+.tab{padding:8px 14px;font-size:12px;cursor:pointer;color:var(--color-text-secondary);border-bottom:2px solid transparent}
+.tab.on{color:var(--color-text-primary);border-bottom-color:var(--color-border-primary)}
+.tab-panel{display:none;padding:14px 16px}.tab-panel.on{display:block}
+pre{background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:12px;font-size:12px;overflow-x:auto;line-height:1.6;border:0.5px solid var(--color-border-tertiary)}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:12px}
+.kv .k{color:var(--color-text-secondary);font-family:var(--font-mono);white-space:nowrap}
+.kv .v{color:var(--color-text-primary);font-family:var(--font-mono)}
+.badge{display:inline-block;font-size:11px;padding:2px 8px;border-radius:4px;margin:0 2px}
+.b-req{background:#FCEBEB;color:#791F1F}.b-opt{background:#E1F5EE;color:#0F6E56}.b-auth{background:#EEEDFE;color:#3C3489}
+.sec-title{font-size:16px;font-weight:500;margin-bottom:4px;color:var(--color-text-primary);font-family:var(--font-sans,sans-serif)}
+.sec-sub{font-size:13px;color:var(--color-text-secondary);margin-bottom:16px;font-family:var(--font-sans,sans-serif)}
+.note{background:var(--color-background-info);border-left:3px solid var(--color-border-info);padding:8px 12px;border-radius:0 var(--border-radius-md) var(--border-radius-md) 0;font-size:12px;color:var(--color-text-info);margin-bottom:12px;font-family:var(--font-sans)}
+.chevron{margin-left:auto;font-size:10px;color:var(--color-text-tertiary);transition:transform .2s}
+.chevron.open{transform:rotate(180deg)}
+</style>
+
+<div class="wrap">
+<div class="sidebar">
+  <div class="nav-label">categories</div>
+  <div class="nav-item active" onclick="show('auth',this)">Auth</div>
+  <div class="nav-item" onclick="show('users',this)">Users</div>
+  <div class="nav-item" onclick="show('contacts',this)">Contacts &amp; Blocks</div>
+  <div class="nav-item" onclick="show('conversations',this)">Conversations</div>
+  <div class="nav-item" onclick="show('messages',this)">Messages</div>
+  <div class="nav-item" onclick="show('reactions',this)">Reactions</div>
+  <div class="nav-item" onclick="show('polls',this)">Polls</div>
+  <div class="nav-item" onclick="show('channels',this)">Channels &amp; Streams</div>
+  <div class="nav-item" onclick="show('search',this)">Search</div>
+  <div class="nav-item" onclick="show('notifications',this)">Notifications</div>
+  <div class="nav-item" onclick="show('media',this)">Media</div>
+  <div class="nav-item" onclick="show('subscriptions',this)">Subscriptions</div>
+  <div class="nav-item" onclick="show('websocket',this)">WebSocket</div>
+</div>
+
+<div class="content">
+
+<div class="section active" id="auth">
+<div class="sec-title">Authentication</div>
+<div class="sec-sub">Token issuance, refresh rotation, and WebSocket tickets. All auth endpoints are public (no Authorization header required).</div>
+<div class="note">Refresh tokens are opaque strings stored in Redis. Access tokens are JWTs (1h). Refresh tokens: Free = 7d, Premium = 30d.</div>
+
+<!-- REGISTER -->
+<div class="ep">
+  <div class="ep-head" onclick="toggle(this)">
+    <span class="method POST">POST</span>
+    <span class="ep-path">/auth/register</span>
+    <span class="ep-desc">Create account</span>
+    <span class="chevron">▼</span>
+  </div>
+  <div class="ep-body">
+    <div class="tab-row">
+      <div class="tab on" onclick="tab(this,'rq-reg')">Request</div>
+      <div class="tab" onclick="tab(this,'rs-reg')">Response 201</div>
+      <div class="tab" onclick="tab(this,'re-reg')">Errors</div>
+    </div>
+    <div class="tab-panel on" id="rq-reg">
+      <p style="font-size:12px;color:var(--color-text-secondary);margin-bottom:8px;font-family:var(--font-sans)">Headers</p>
+      <div class="kv" style="margin-bottom:12px">
+        <span class="k">Content-Type</span><span class="v">application/json</span>
+        <span class="k">Accept-Version</span><span class="v">v1</span>
+        <span class="k">X-Request-ID</span><span class="v">550e8400-e29b-41d4-a716-446655440000</span>
+        <span class="k">X-Device-ID</span><span class="v">dev_iphone15_abc123</span>
+        <span class="k">X-App-Version</span><span class="v">2.1.0</span>
+      </div>
+      <p style="font-size:12px;color:var(--color-text-secondary);margin-bottom:8px;font-family:var(--font-sans)">Body <span class="badge b-req">required</span></p>
+<pre>{
+  "username":    "krishna_dev",
+  "email":       "krishna@zync.io",
+  "password":    "StrongPass@123",
+  "displayName": "Krishna",
+  "deviceName":  "iPhone 15 Pro",
+  "platform":    "IOS",
+  "pushToken":   "fcm_token_abc123"
+}</pre>
+    </div>
+    <div class="tab-panel" id="rs-reg">
+      <p style="font-size:12px;color:var(--color-text-secondary);margin-bottom:8px;font-family:var(--font-sans)">Headers</p>
+      <div class="kv" style="margin-bottom:12px">
+        <span class="k">X-API-Version</span><span class="v">v1</span>
+        <span class="k">X-Request-ID</span><span class="v">550e8400-e29b-41d4-a716-446655440000</span>
+        <span class="k">X-RateLimit-Remaining</span><span class="v">4</span>
+      </div>
+<pre>{
+  "success": true,
+  "data": {
+    "accessToken":  "eyJhbGciOiJIUzI1NiJ9...",
+    "refreshToken": "rt_opaque_random_string",
+    "expiresIn":    3600,
+    "user": {
+      "id":          "usr_abc123",
+      "username":    "krishna_dev",
+      "displayName": "Krishna",
+      "avatarUrl":   null,
+      "tier":        "FREE"
+    }
+  },
+  "error": null,
+  "meta": {
+    "requestId": "550e8400-e29b-41d4-a716-446655440000",
+    "timestamp": "2025-01-01T10:00:00Z",
+    "version":   "v1"
+  }
+}</pre>
+    </div>
+    <div class="tab-panel" id="re-reg">
+<pre>{
+  "409": "USERNAME_TAKEN | EMAIL_TAKEN",
+  "400": "VALIDATION_ERROR — password too weak, invalid email",
+  "429": "RATE_LIMIT_EXCEEDED — 5 registrations/hour per IP"
+}</pre>
+    </div>
+  </div>
+</div>
+
+<!-- LOGIN -->
+<div class="ep">
+  <div class="ep-head" onclick="toggle(this)">
+    <span class="method POST">POST</span>
+    <span class="ep-path">/auth/login</span>
+    <span class="ep-desc">Authenticate user</span>
+    <span class="chevron">▼</span>
+  </div>
+  <div class="ep-body">
+    <div class="tab-row">
+      <div class="tab on" onclick="tab(this,'rq-login')">Request</div>
+      <div class="tab" onclick="tab(this,'rs-login')">Response 200</div>
+      <div class="tab" onclick="tab(this,'re-login')">Errors</div>
+    </div>
+    <div class="tab-panel on" id="rq-login">
+      <div class="kv" style="margin-bottom:12px">
+        <span class="k">Content-Type</span><span class="v">application/json</span>
+        <span class="k">Accept-Version</span><span class="v">v1</span>
+        <span class="k">X-Device-ID</span><span class="v">dev_iphone15_abc123</span>
+        <span class="k">X-Request-ID</span><span class="v">uuid-v4</span>
+      </div>
+<pre>{
+  "email":      "krishna@zync.io",
+  "password":   "StrongPass@123",
+  "deviceName": "iPhone 15 Pro",
+  "platform":   "IOS",
+  "pushToken":  "fcm_token_abc123"
+}</pre>
+    </div>
+    <div class="tab-panel" id="rs-login">
+<pre>{
+  "success": true,
+  "data": {
+    "accessToken":  "eyJhbGciOiJIUzI1NiJ9...",
+    "refreshToken": "rt_opaque_random_string",
+    "expiresIn":    3600,
+    "user": {
+      "id":          "usr_abc123",
+      "username":    "krishna_dev",
+      "displayName": "Krishna",
+      "avatarUrl":   "https://cdn.zync.io/avatars/usr_abc123.jpg",
+      "tier":        "PREMIUM"
+    }
+  },
+  "error": null,
+  "meta": { "requestId": "...", "timestamp": "...", "version": "v1" }
+}</pre>
+    </div>
+    <div class="tab-panel" id="re-login">
+<pre>{
+  "401": "INVALID_CREDENTIALS",
+  "403": "ACCOUNT_SUSPENDED | ACCOUNT_DEACTIVATED",
+  "429": "RATE_LIMIT_EXCEEDED — 5 attempts / 15min per IP + user"
+}</pre>
+    </div>
+  </div>
+</div>
+
+<!-- REFRESH -->
+<div class="ep">
+  <div class="ep-head" onclick="toggle(this)">
+    <span class="method POST">POST</span>
+    <span class="ep-path">/auth/refresh</span>
+    <span class="ep-desc">Rotate token pair</span>
+    <span class="chevron">▼</span>
+  </div>
+  <div class="ep-body">
+    <div class="tab-row">
+      <div class="tab on" onclick="tab(this,'rq-ref')">Request</div>
+      <div class="tab" onclick="tab(this,'rs-ref')">Response 200</div>
+    </div>
+    <div class="tab-panel on" id="rq-ref">
+      <div class="kv" style="margin-bottom:12px">
+        <span class="k">Accept-Version</span><span class="v">v1</span>
+        <span class="k">X-Device-ID</span><span class="v">dev_iphone15_abc123</span>
+        <span class="k">X-Request-ID</span><span class="v">uuid-v4</span>
+      </div>
+<pre>{
+  "refreshToken": "rt_opaque_random_string"
+}</pre>
+    </div>
+    <div class="tab-panel" id="rs-ref">
+<pre>{
+  "success": true,
+  "data": {
+    "accessToken":  "eyJhbGciOiJIUzI1NiJ9_new...",
+    "refreshToken": "rt_new_opaque_string",
+    "expiresIn":    3600
+  },
+  "error": null,
+  "meta": { ... }
+}</pre>
+    </div>
+  </div>
+</div>
+
+<!-- LOGOUT / WS-TICKET -->
+<div class="ep">
+  <div class="ep-head" onclick="toggle(this)">
+    <span class="method POST">POST</span>
+    <span class="ep-path">/auth/logout</span>
+    <span class="ep-desc">Revoke current device</span>
+    <span class="chevron">▼</span>
+  </div>
+  <div class="ep-body">
+    <div class="tab-row"><div class="tab on" onclick="tab(this,'rq-lo')">Request</div></div>
+    <div class="tab-panel on" id="rq-lo">
+      <div class="kv">
+        <span class="k">Authorization</span><span class="v">Bearer &lt;access_token&gt;</span>
+        <span class="k">Accept-Version</span><span class="v">v1</span>
+        <span class="k">X-Device-ID</span><span class="v">dev_iphone15_abc123</span>
+      </div>
+      <p style="margin-top:10px;font-size:12px;color:var(--color-text-secondary);font-family:var(--font-sans)">No body. Returns 204 No Content. Use <code>POST /auth/logout/all</code> to revoke all devices.</p>
+    </div>
+  </div>
+</div>
+
+<div class="ep">
+  <div class="ep-head" onclick="toggle(this)">
+    <span class="method POST">POST</span>
+    <span class="ep-path">/auth/ws-ticket</span>
+    <span class="ep-desc">Issue WebSocket ticket</span>
+    <span class="chevron">▼</span>
+  </div>
+  <div class="ep-body">
+    <div class="tab-row">
+      <div class="tab on" onclick="tab(this,'rq-wst')">Request</div>
+      <div class="tab" onclick="tab(this,'rs-wst')">Response 200</div>
+    </div>
+    <div class="tab-panel on" id="rq-wst">
+      <div class="kv">
+        <span class="k">Authorization</span><span class="v">Bearer &lt;access_token&gt;</span>
+        <span class="k">Accept-Version</span><span class="v">v1</span>
+        <span class="k">X-Device-ID</span><span class="v">dev_iphone15_abc123</span>
+      </div>
+      <p style="margin-top:10px;font-size:12px;color:var(--color-text-secondary);font-family:var(--font-sans)">No body. Must call this immediately before opening WebSocket. Ticket expires in 30 seconds.</p>
+    </div>
+    <div class="tab-panel" id="rs-wst">
+<pre>{
+  "success": true,
+  "data": {
+    "ticket":    "wst_one_time_token_xyz",
+    "expiresIn": 30
+  },
+  "error": null,
+  "meta": { ... }
+}</pre>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- USERS -->
+<div class="section" id="users">
+<div class="sec-title">Users</div>
+<div class="sec-sub">Profile management, device sessions, and user lookup. All require Authorization header.</div>
+
+<div class="ep">
+  <div class="ep-head" onclick="toggle(this)">
+    <span class="method GET">GET</span>
+    <span class="ep-path">/users/me</span>
+    <span class="ep-desc">Own profile</span>
+    <span class="chevron">▼</span>
+  </div>
+  <div class="ep-body">
+    <div class="tab-row">
+      <div class="tab on" onclick="tab(this,'rq-me')">Request</div>
+      <div class="tab" onclick="tab(this,'rs-me')">Response 200</div>
+    </div>
+    <div class="tab-panel on" id="rq-me">
+      <div class="kv">
+        <span class="k">Authorization</span><span class="v">Bearer &lt;access_token&gt;</span>
+        <span class="k">Accept-Version</span><span class="v">v1</span>
+        <span class="k">X-Device-ID</span><span class="v">dev_iphone15_abc123</span>
+        <span class="k">X-Request-ID</span><span class="v">uuid-v4</span>
+      </div>
+    </div>
+    <div class="tab-panel" id="rs-me">
+<pre>{
+  "success": true,
+  "data": {
+    "id":          "usr_abc123",
+    "username":    "krishna_dev",
+    "email":       "krishna@zync.io",
+    "displayName": "Krishna",
+    "bio":         "Building ZYNC",
+    "avatarUrl":   "https://cdn.zync.io/avatars/usr_abc123.jpg",
+    "profileLinks": {
+      "github":  "https://github.com/krishna",
+      "website": "https://krishna.dev"
+    },
+    "tier":          "PREMIUM",
+    "accountStatus": "ACTIVE",
+    "lastActiveAt":  "2025-01-01T09:55:00Z",
+    "createdAt":     "2024-06-01T00:00:00Z"
+  },
+  "error": null,
+  "meta": { ... }
+}</pre>
+    </div>
+  </div>
+</div>
+
+<div class="ep">
+  <div class="ep-head" onclick="toggle(this)">
+    <span class="method PATCH">PATCH</span>
+    <span class="ep-path">/users/me</span>
+    <span class="ep-desc">Update profile</span>
+    <span class="chevron">▼</span>
+  </div>
+  <div class="ep-body">
+    <div class="tab-row">
+      <div class="tab on" onclick="tab(this,'rq-pme')">Request</div>
+      <div class="tab" onclick="tab(this,'rs-pme')">Response 200</div>
+    </div>
+    <div class="tab-panel on" id="rq-pme">
+      <div class="kv" style="margin-bottom:12px">
+        <span class="k">Authorization</span><span class="v">Bearer &lt;access_token&gt;</span>
+        <span class="k">Accept-Version</span><span class="v">v1</span>
+        <span class="k">Content-Type</span><span class="v">application/json</span>
+        <span class="k">X-Device-ID</span><span class="v">dev_iphone15_abc123</span>
+      </div>
+<pre>{
+  "displayName": "Krishna Dev",
+  "bio":         "Building ZYNC — real-time chat",
+  "profileLinks": {
+    "github":  "https://github.com/krishna",
+    "website": "https://krishna.dev",
+    "twitter": "https://twitter.com/krishna"
+  }
+}</pre>
+    </div>
+    <div class="tab-panel" id="rs-pme">
+<pre>{
+  "success": true,
+  "data": { ... updated user object ... },
+  "error": null,
+  "meta": { ... }
+}</pre>
+    </div>
+  </div>
+</div>
+
+<div class="ep">
+  <div class="ep-head" onclick="toggle(this)">
+    <span class="method GET">GET</span>
+    <span class="ep-path">/users/:userId</span>
+    <span class="ep-desc">Public profile</span>
+    <span class="chevron">▼</span>
+  </div>
+  <div class="ep-body">
+    <div class="tab-row">
+      <div class="tab on" onclick="tab(this,'rq-uid')">Request</div>
+      <div class="tab" onclick="tab(this,'rs-uid')">Response 200</div>
+    </div>
+    <div class="tab-panel on" id="rq-uid">
+      <div class="kv">
+        <span class="k">Authorization</span><span class="v">Bearer &lt;access_token&gt;</span>
+        <span class="k">Accept-Version</span><span class="v">v1</span>
+        <span class="k">X-Device-ID</span><span class="v">dev_iphone15_abc123</span>
+      </div>
+    </div>
+    <div class="tab-panel" id="rs-uid">
+<pre>{
+  "success": true,
+  "data": {
+    "id":          "usr_xyz789",
+    "username":    "arun_zync",
+    "displayName": "Arun",
+    "avatarUrl":   "https://cdn.zync.io/avatars/usr_xyz789.jpg",
+    "bio":         "Senior Dev",
+    "profileLinks": {},
+    "isContact":      true,
+    "isBlocked":      false,
+    "mutualContacts": 3
+  },
+  "error": null,
+  "meta": { ... }
+}</pre>
+    </div>
+  </div>
+</div>
+
+<div class="ep">
+  <div class="ep-head" onclick="toggle(this)">
+    <span class="method GET">GET</span>
+    <span class="ep-path">/users/search?q=kri&amp;limit=20</span>
+    <span class="ep-desc">Search users</span>
+    <span class="chevron">▼</span>
+  </div>
+  <div class="ep-body">
+    <div class="tab-row">
+      <div class="tab on" onclick="tab(this,'rq-us')">Request</div>
+      <div class="tab" onclick="tab(this,'rs-us')">Response 200</div>
+    </div>
+    <div class="tab-panel on" id="rq-us">
+      <div class="kv">
+        <span class="k">Authorization</span><span class="v">Bearer &lt;access_token&gt;</span>
+        <span class="k">Accept-Version</span><span class="v">v1</span>
+      </div>
+      <p style="margin-top:10px;font-size:12px;color:var(--color-text-secondary);font-family:var(--font-sans)">Query: <code>q</code> <span class="badge b-req">required</span> &nbsp; <code>limit</code> default 20 &nbsp; <code>cursor</code> for pagination</p>
+    </div>
+    <div class="tab-panel" id="rs-us">
+<pre>{
+  "success": true,
+  "data": [
+    {
+      "id":          "usr_abc123",
+      "username":    "krishna_dev",
+      "displayName": "Krishna",
+      "avatarUrl":   "https://...",
+      "isContact":   false
+    }
+  ],
+  "pagination": {
+    "cursor": "usr_abc123", "limit": 20,
+    "hasMore": false, "nextCursor": null
+  },
+  "meta": { ... }
+}</pre>
+    </div>
+  </div>
+</div>
+
+<div class="ep">
+  <div class="ep-head" onclick="toggle(this)">
+    <span class="method GET">GET</span>
+    <span class="ep-path">/users/me/devices</span>
+    <span class="ep-desc">List all sessions</span>
+    <span class="chevron">▼</span>
+  </div>
+  <div class="ep-body">
+    <div class="tab-row">
+      <div class="tab on" onclick="tab(this,'rs-dev')">Response 200</div>
+    </div>
+    <div class="tab-panel on" id="rs-dev">
+<pre>{
+  "success": true,
+  "data": [
+    {
+      "id":           "dev_iphone15_abc123",
+      "deviceName":   "iPhone 15 Pro",
+      "platform":     "IOS",
+      "isActive":     true,
+      "lastActiveAt": "2025-01-01T09:55:00Z",
+      "isCurrent":    true
+    },
+    {
+      "id":           "dev_macbook_xyz",
+      "deviceName":   "MacBook Pro",
+      "platform":     "WEB",
+      "isActive":     true,
+      "lastActiveAt": "2024-12-31T18:00:00Z",
+      "isCurrent":    false
+    }
+  ],
+  "meta": { ... }
+}</pre>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- CONTACTS -->
+<div class="section" id="contacts">
+<div class="sec-title">Contacts &amp; Blocks</div>
+<div class="sec-sub">Friend list management and user blocking. All require Authorization header.</div>
+
+<div class="ep">
+  <div class="ep-head" onclick="toggle(this)">
+    <span class="method POST">POST</span>
+    <span class="ep-path">/users/me/contacts</span>
+    <span class="ep-desc">Send contact request</span>
+    <span class="chevron">▼</span>
+  </div>
+  <div class="ep-body">
+    <div class="tab-row">
+      <div class="tab on" onclick="tab(this,'rq-cr')">Request</div>
+      <div class="tab" onclick="tab(this,'rs-cr')">Response 201</div>
+    </div>
+    <div class="tab-panel on" id="rq-cr">
+      <div class="kv" style="margin-bottom:12px">
+        <span class="k">Authorization</span><span class="v">Bearer &lt;access_token&gt;</span>
+        <span class="k">Accept-Version</span><span class="v">v1</span>
+        <span class="k">Content-Type</span><span class="v">application/json</span>
+      </div>
+<pre>{
+  "contactId": "usr_xyz789",
+  "nickname":  "Arun Work"
+}</pre>
+    </div>
+    <div class="tab-panel" id="rs-cr">
+<pre>{
+  "success": true,
+  "data": {
+    "userId":    "usr_abc123",
+    "contactId": "usr_xyz789",
+    "nickname":  "Arun Work",
+    "status":    "PENDING",
+    "createdAt": "2025-01-01T10:00:00Z"
+  },
+  "meta": { ... }
+}</pre>
+    </div>
+  </div>
+</div>
+
+<div class="ep">
+  <div class="ep-head" onclick="toggle(this)">
+    <span class="method PATCH">PATCH</span>
+    <span class="ep-path">/users/me/contacts/:userId</span>
+    <span class="ep-desc">Accept or decline</span>
+    <span class="chevron">▼</span>
+  </div>
+  <div class="ep-body">
+    <div class="tab-row">
+      <div class="tab on" onclick="tab(this,'rq-cup')">Request</div>
+    </div>
+    <div class="tab-panel on" id="rq-cup">
+      <div class="kv" style="margin-bottom:12px">
+        <span class="k">Authorization</span><span class="v">Bearer &lt;access_token&gt;</span>
+        <span class="k">Accept-Version</span><span class="v">v1</span>
+      </div>
+<pre>{
+  "status": "ACCEPTED"
+}</pre>
+      <p style="margin-top:8px;font-size:12px;color:var(--color-text-secondary);font-family:var(--font-sans)"><code>status</code>: ACCEPTED | DECLINED</p>
+    </div>
+  </div>
+</div>
+
+<div class="ep">
+  <div class="ep-head" onclick="toggle(this)">
+    <span class="method POST">POST</span>
+    <span class="ep-path">/users/me/blocks/:userId</span>
+    <span class="ep-desc">Block a user</span>
+    <span class="chevron">▼</span>
+  </div>
+  <div class="ep-body">
+    <div class="tab-row">
+      <div class="tab on" onclick="tab(this,'rq-blk')">Request</div>
+      <div class="tab" onclick="tab(this,'rs-blk')">Response 201</div>
+    </div>
+    <div class="tab-panel on" id="rq-blk">
+      <div class="kv">
+        <span class="k">Authorization</span><span class="v">Bearer &lt;access_token&gt;</span>
+        <span class="k">Accept-Version</span><span class="v">v1</span>
+      </div>
+      <p style="margin-top:10px;font-size:12px;color:var(--color-text-secondary);font-family:var(--font-sans)">No body required. userId in path param.</p>
+    </div>
+    <div class="tab-panel" id="rs-blk">
+<pre>{
+  "success": true,
+  "data": {
+    "blockerId":  "usr_abc123",
+    "blockedId":  "usr_xyz789",
+    "createdAt":  "2025-01-01T10:00:00Z"
+  },
+  "meta": { ... }
+}</pre>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- CONVERSATIONS -->
+<div class="section" id="conversations">
+<div class="sec-title">Conversations</div>
+<div class="sec-sub">Inbox, group/channel creation, membership, and settings.</div>
+
+<div class="ep">
+  <div class="ep-head" onclick="toggle(this)">
+    <span class="method POST">POST</span>
+    <span class="ep-path">/conversations</span>
+    <span class="ep-desc">Create conversation</span>
+    <span class="chevron">▼</span>
+  </div>
+  <div class="ep-body">
+    <div class="tab-row">
+      <div class="tab on" onclick="tab(this,'rq-cc')">Request</div>
+      <div class="tab" onclick="tab(this,'rs-cc')">Response 201</div>
+    </div>
+    <div class="tab-panel on" id="rq-cc">
+      <div class="kv" style="margin-bottom:12px">
+        <span class="k">Authorization</span><span class="v">Bearer &lt;access_token&gt;</span>
+        <span class="k">Accept-Version</span><span class="v">v1</span>
+        <span class="k">Content-Type</span><span class="v">application/json</span>
+        <span class="k">X-Device-ID</span><span class="v">dev_iphone15_abc123</span>
+        <span class="k">X-Request-ID</span><span class="v">uuid-v4</span>
+      </div>
+<pre>{
+  "type":               "GROUP",
+  "title":              "ZYNC Backend Team",
+  "description":        "Backend dev coordination",
+  "memberIds":          ["usr_xyz789", "usr_pqr456"],
+  "disappearingAfter":  86400,
+  "isPublic":           false
+}</pre>
+      <p style="margin-top:8px;font-size:12px;color:var(--color-text-secondary);font-family:var(--font-sans)">For ONE_TO_ONE: only one <code>memberId</code>. Title not required. For CHANNEL/STREAM: <code>isPublic</code> applicable.</p>
+    </div>
+    <div class="tab-panel" id="rs-cc">
+<pre>{
+  "success": true,
+  "data": {
+    "id":                 "conv_abc123",
+    "type":               "GROUP",
+    "title":              "ZYNC Backend Team",
+    "description":        "Backend dev coordination",
+    "avatarUrl":          null,
+    "isPublic":           false,
+    "disappearingAfter":  86400,
+    "memberCount":        3,
+    "createdBy":          "usr_abc123",
+    "createdAt":          "2025-01-01T10:00:00Z",
+    "updatedAt":          "2025-01-01T10:00:00Z"
+  },
+  "meta": { ... }
+}</pre>
+    </div>
+  </div>
+</div>
+
+<div class="ep">
+  <div class="ep-head" onclick="toggle(this)">
+    <span class="method GET">GET</span>
+    <span class="ep-path">/conversations?limit=20&amp;cursor=&amp;archived=false</span>
+    <span class="ep-desc">Inbox</span>
+    <span class="chevron">▼</span>
+  </div>
+  <div class="ep-body">
+    <div class="tab-row">
+      <div class="tab on" onclick="tab(this,'rs-inbox')">Response 200</div>
+    </div>
+    <div class="tab-panel on" id="rs-inbox">
+<pre>{
+  "success": true,
+  "data": [
+    {
+      "id":          "conv_abc123",
+      "type":        "GROUP",
+      "title":       "ZYNC Backend Team",
+      "avatarUrl":   null,
+      "memberCount": 3,
+      "lastMessage": {
+        "id":        "msg_xyz",
+        "content":   "pushed the hotfix",
+        "senderId":  "usr_xyz789",
+        "senderDisplayName": "Arun",
+        "type":      "TEXT",
+        "createdAt": "2025-01-01T09:58:00Z"
+      },
+      "unreadCount":       2,
+      "mutedUntil":        null,
+      "notifications":     "ALL",
+      "lastReadMessageId": "msg_uvw",
+      "lastActivityAt":    "2025-01-01T09:58:00Z"
+    }
+  ],
+  "pagination": {
+    "cursor": "conv_abc123", "limit": 20,
+    "hasMore": true, "nextCursor": "conv_def456"
+  },
+  "meta": { ... }
+}</pre>
+    </div>
+  </div>
+</div>
+
+<div class="ep">
+  <div class="ep-head" onclick="toggle(this)">
+    <span class="method PATCH">PATCH</span>
+    <span class="ep-path">/conversations/:convId/settings</span>
+    <span class="ep-desc">Mute, notifications, disappearing</span>
+    <span class="chevron">▼</span>
+  </div>
+  <div class="ep-body">
+    <div class="tab-row">
+      <div class="tab on" onclick="tab(this,'rq-cs')">Request</div>
+    </div>
+    <div class="tab-panel on" id="rq-cs">
+      <div class="kv" style="margin-bottom:12px">
+        <span class="k">Authorization</span><span class="v">Bearer &lt;access_token&gt;</span>
+        <span class="k">Accept-Version</span><span class="v">v1</span>
+        <span class="k">Content-Type</span><span class="v">application/json</span>
+      </div>
+<pre>{
+  "mutedUntil":         "2025-01-02T10:00:00Z",
+  "notifications":      "MENTIONS",
+  "disappearingAfter":  604800
+}</pre>
+      <p style="margin-top:8px;font-size:12px;color:var(--color-text-secondary);font-family:var(--font-sans)"><code>notifications</code>: ALL | MENTIONS | NONE &nbsp; | &nbsp; <code>disappearingAfter</code>: seconds or null to disable</p>
+    </div>
+  </div>
+</div>
+
+<div class="ep">
+  <div class="ep-head" onclick="toggle(this)">
+    <span class="method POST">POST</span>
+    <span class="ep-path">/conversations/:convId/members</span>
+    <span class="ep-desc">Add members</span>
+    <span class="chevron">▼</span>
+  </div>
+  <div class="ep-body">
+    <div class="tab-row">
+      <div class="tab on" onclick="tab(this,'rq-addm')">Request</div>
+    </div>
+    <div class="tab-panel on" id="rq-addm">
+      <div class="kv" style="margin-bottom:12px">
+        <span class="k">Authorization</span><span class="v">Bearer &lt;access_token&gt;</span>
+        <span class="k">Accept-Version</span><span class="v">v1</span>
+      </div>
+<pre>{
+  "memberIds": ["usr_new1", "usr_new2"]
+}</pre>
+      <p style="margin-top:8px;font-size:12px;color:var(--color-text-secondary);font-family:var(--font-sans)">Requires ADMIN or OWNER role. Returns 403 otherwise.</p>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- MESSAGES -->
+<div class="section" id="messages">
+<div class="sec-title">Messages</div>
+<div class="sec-sub">Send, edit, delete, and retrieve messages. All scoped under a conversation.</div>
+
+<div class="ep">
+  <div class="ep-head" onclick="toggle(this)">
+    <span class="method POST">POST</span>
+    <span class="ep-path">/conversations/:convId/messages</span>
+    <span class="ep-desc">Send message</span>
+    <span class="chevron">▼</span>
+  </div>
+  <div class="ep-body">
+    <div class="tab-row">
+      <div class="tab on" onclick="tab(this,'rq-sm')">Request</div>
+      <div class="tab" onclick="tab(this,'rs-sm')">Response 201</div>
+      <div class="tab" onclick="tab(this,'rx-sm')">Media variant</div>
+    </div>
+    <div class="tab-panel on" id="rq-sm">
+      <div class="kv" style="margin-bottom:12px">
+        <span class="k">Authorization</span><span class="v">Bearer &lt;access_token&gt;</span>
+        <span class="k">Accept-Version</span><span class="v">v1</span>
+        <span class="k">Content-Type</span><span class="v">application/json</span>
+        <span class="k">X-Device-ID</span><span class="v">dev_iphone15_abc123</span>
+        <span class="k">X-Request-ID</span><span class="v">uuid-v4 (idempotency — safe to retry)</span>
+        <span class="k">X-RateLimit-Remaining</span><span class="v">59 (in response)</span>
+      </div>
+<pre>{
+  "type":               "TEXT",
+  "content":            "Hey @arun_zync can you review the PR?",
+  "replyToMessageId":   null,
+  "mentions":           ["usr_xyz789"],
+  "viewOnce":           false,
+  "maxViews":           null,
+  "disappearsAt":       null,
+  "metadata":           null
+}</pre>
+    </div>
+    <div class="tab-panel" id="rs-sm">
+<pre>{
+  "success": true,
+  "data": {
+    "id":              "msg_abc789",
+    "conversationId":  "conv_abc123",
+    "sender": {
+      "id":          "usr_abc123",
+      "username":    "krishna_dev",
+      "displayName": "Krishna",
+      "avatarUrl":   "https://..."
+    },
+    "type":              "TEXT",
+    "content":           "Hey @arun_zync can you review the PR?",
+    "mentions":          ["usr_xyz789"],
+    "replyTo":           null,
+    "forwardedFrom":     null,
+    "viewOnce":          false,
+    "maxViews":          null,
+    "status":            "SENT",
+    "reactions":         {},
+    "isPinned":          false,
+    "disappearsAt":      null,
+    "editedAt":          null,
+    "deletedAt":         null,
+    "createdAt":         "2025-01-01T10:05:00Z"
+  },
+  "meta": { ... }
+}</pre>
+    </div>
+    <div class="tab-panel" id="rx-sm">
+<pre>{
+  "type": "IMAGE",
+  "content": null,
+  "metadata": {
+    "url":       "https://cdn.zync.io/uploads/img_abc.jpg",
+    "mimeType":  "image/jpeg",
+    "size":      204800,
+    "width":     1080,
+    "height":    720,
+    "fileName":  "screenshot.jpg",
+    "blurHash":  "LEHV6nWB2yk8pyo0adR*.7kCMdnj"
+  },
+  "viewOnce": true,
+  "maxViews": 1
+}</pre>
+    </div>
+  </div>
+</div>
+
+<div class="ep">
+  <div class="ep-head" onclick="toggle(this)">
+    <span class="method GET">GET</span>
+    <span class="ep-path">/conversations/:convId/messages?limit=30&amp;cursor=msg_xyz</span>
+    <span class="ep-desc">Message history</span>
+    <span class="chevron">▼</span>
+  </div>
+  <div class="ep-body">
+    <div class="tab-row">
+      <div class="tab on" onclick="tab(this,'rs-gm')">Response 200</div>
+    </div>
+    <div class="tab-panel on" id="rs-gm">
+<pre>{
+  "success": true,
+  "data": [
+    {
+      "id":            "msg_abc789",
+      "sender": { "id": "usr_abc123", "displayName": "Krishna", "avatarUrl": "..." },
+      "type":          "TEXT",
+      "content":       "Hey @arun_zync can you review the PR?",
+      "mentions":      ["usr_xyz789"],
+      "replyTo":       null,
+      "status":        "READ",
+      "reactions":     { "👍": 2 },
+      "isPinned":      false,
+      "createdAt":     "2025-01-01T10:05:00Z",
+      "editedAt":      null,
+      "deletedAt":     null
+    }
+  ],
+  "pagination": {
+    "cursor": "msg_abc789", "limit": 30,
+    "hasMore": true, "nextCursor": "msg_prev111"
+  },
+  "meta": { ... }
+}</pre>
+    </div>
+  </div>
+</div>
+
+<div class="ep">
+  <div class="ep-head" onclick="toggle(this)">
+    <span class="method PATCH">PATCH</span>
+    <span class="ep-path">/conversations/:convId/messages/:messageId</span>
+    <span class="ep-desc">Edit message</span>
+    <span class="chevron">▼</span>
+  </div>
+  <div class="ep-body">
+    <div class="tab-row">
+      <div class="tab on" onclick="tab(this,'rq-em')">Request</div>
+      <div class="tab" onclick="tab(this,'rs-em')">Response 200</div>
+    </div>
+    <div class="tab-panel on" id="rq-em">
+      <div class="kv" style="margin-bottom:12px">
+        <span class="k">Authorization</span><span class="v">Bearer &lt;access_token&gt;</span>
+        <span class="k">Accept-Version</span><span class="v">v1</span>
+      </div>
+<pre>{
+  "content":  "Hey @arun_zync please review PR #42",
+  "mentions": ["usr_xyz789"]
+}</pre>
+      <p style="margin-top:8px;font-size:12px;color:var(--color-text-secondary);font-family:var(--font-sans)">Only sender can edit. Sets <code>editedAt</code>. Kafka publishes MESSAGE_EDITED event.</p>
+    </div>
+    <div class="tab-panel" id="rs-em">
+<pre>{
+  "success": true,
+  "data": {
+    "id":       "msg_abc789",
+    "content":  "Hey @arun_zync please review PR #42",
+    "editedAt": "2025-01-01T10:07:00Z",
+    ...
+  },
+  "meta": { ... }
+}</pre>
+    </div>
+  </div>
+</div>
+
+<div class="ep">
+  <div class="ep-head" onclick="toggle(this)">
+    <span class="method DELETE">DELETE</span>
+    <span class="ep-path">/conversations/:convId/messages/:messageId?scope=EVERYONE</span>
+    <span class="ep-desc">Delete message</span>
+    <span class="chevron">▼</span>
+  </div>
+  <div class="ep-body">
+    <div class="tab-row">
+      <div class="tab on" onclick="tab(this,'rq-dm')">Request</div>
+    </div>
+    <div class="tab-panel on" id="rq-dm">
+      <div class="kv">
+        <span class="k">Authorization</span><span class="v">Bearer &lt;access_token&gt;</span>
+        <span class="k">Accept-Version</span><span class="v">v1</span>
+      </div>
+      <p style="margin-top:10px;font-size:12px;color:var(--color-text-secondary);font-family:var(--font-sans)"><code>scope</code>: ME (hides for caller only) | EVERYONE (soft delete, requires sender or ADMIN). Returns 204.</p>
+    </div>
+  </div>
+</div>
+
+<div class="ep">
+  <div class="ep-head" onclick="toggle(this)">
+    <span class="method POST">POST</span>
+    <span class="ep-path">/conversations/:convId/messages/:messageId/receipts</span>
+    <span class="ep-desc">Mark as read</span>
+    <span class="chevron">▼</span>
+  </div>
+  <div class="ep-body">
+    <div class="tab-row">
+      <div class="tab on" onclick="tab(this,'rq-rcpt')">Request</div>
+    </div>
+    <div class="tab-panel on" id="rq-rcpt">
+      <div class="kv" style="margin-bottom:12px">
+        <span class="k">Authorization</span><span class="v">Bearer &lt;access_token&gt;</span>
+        <span class="k">Accept-Version</span><span class="v">v1</span>
+      </div>
+<pre>{
+  "status": "READ"
+}</pre>
+      <p style="margin-top:8px;font-size:12px;color:var(--color-text-secondary);font-family:var(--font-sans)">Updates <code>message_receipts</code> row. Also updates <code>conversation_members.last_read_message_id</code>. Kafka publishes READ_RECEIPT event.</p>
+    </div>
+  </div>
+</div>
+
+<div class="ep">
+  <div class="ep-head" onclick="toggle(this)">
+    <span class="method POST">POST</span>
+    <span class="ep-path">/conversations/:convId/messages/:messageId/forward</span>
+    <span class="ep-desc">Forward message</span>
+    <span class="chevron">▼</span>
+  </div>
+  <div class="ep-body">
+    <div class="tab-row">
+      <div class="tab on" onclick="tab(this,'rq-fwd')">Request</div>
+    </div>
+    <div class="tab-panel on" id="rq-fwd">
+      <div class="kv" style="margin-bottom:12px">
+        <span class="k">Authorization</span><span class="v">Bearer &lt;access_token&gt;</span>
+        <span class="k">Accept-Version</span><span class="v">v1</span>
+      </div>
+<pre>{
+  "targetConversationIds": ["conv_xyz111", "conv_pqr222"]
+}</pre>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- REACTIONS -->
+<div class="section" id="reactions">
+<div class="sec-title">Reactions</div>
+<div class="sec-sub">Emoji reactions on messages. One user can react with multiple different emojis but not the same emoji twice.</div>
+
+<div class="ep">
+  <div class="ep-head" onclick="toggle(this)">
+    <span class="method POST">POST</span>
+    <span class="ep-path">/conversations/:convId/messages/:messageId/reactions</span>
+    <span class="ep-desc">Add reaction</span>
+    <span class="chevron">▼</span>
+  </div>
+  <div class="ep-body">
+    <div class="tab-row">
+      <div class="tab on" onclick="tab(this,'rq-ar')">Request</div>
+      <div class="tab" onclick="tab(this,'rs-ar')">Response 201</div>
+    </div>
+    <div class="tab-panel on" id="rq-ar">
+      <div class="kv" style="margin-bottom:12px">
+        <span class="k">Authorization</span><span class="v">Bearer &lt;access_token&gt;</span>
+        <span class="k">Accept-Version</span><span class="v">v1</span>
+        <span class="k">Content-Type</span><span class="v">application/json</span>
+      </div>
+<pre>{
+  "emoji": "👍"
+}</pre>
+    </div>
+    <div class="tab-panel" id="rs-ar">
+<pre>{
+  "success": true,
+  "data": {
+    "messageId": "msg_abc789",
+    "userId":    "usr_abc123",
+    "emoji":     "👍",
+    "createdAt": "2025-01-01T10:10:00Z"
+  },
+  "meta": { ... }
+}</pre>
+    </div>
+  </div>
+</div>
+
+<div class="ep">
+  <div class="ep-head" onclick="toggle(this)">
+    <span class="method GET">GET</span>
+    <span class="ep-path">/conversations/:convId/messages/:messageId/reactions</span>
+    <span class="ep-desc">List reactions</span>
+    <span class="chevron">▼</span>
+  </div>
+  <div class="ep-body">
+    <div class="tab-row">
+      <div class="tab on" onclick="tab(this,'rs-gr')">Response 200</div>
+    </div>
+    <div class="tab-panel on" id="rs-gr">
+<pre>{
+  "success": true,
+  "data": {
+    "total": 5,
+    "summary": { "👍": 3, "🔥": 2 },
+    "details": [
+      {
+        "emoji":   "👍",
+        "count":   3,
+        "reactors": [
+          { "id": "usr_abc123", "displayName": "Krishna" },
+          { "id": "usr_xyz789", "displayName": "Arun" }
+        ]
+      }
+    ],
+    "myReactions": ["👍"]
+  },
+  "meta": { ... }
+}</pre>
+    </div>
+  </div>
+</div>
+
+<div class="ep">
+  <div class="ep-head" onclick="toggle(this)">
+    <span class="method DELETE">DELETE</span>
+    <span class="ep-path">/conversations/:convId/messages/:messageId/reactions/:emoji</span>
+    <span class="ep-desc">Remove reaction</span>
+    <span class="chevron">▼</span>
+  </div>
+  <div class="ep-body">
+    <div class="tab-row"><div class="tab on" onclick="tab(this,'rq-rr')">Request</div></div>
+    <div class="tab-panel on" id="rq-rr">
+      <div class="kv">
+        <span class="k">Authorization</span><span class="v">Bearer &lt;access_token&gt;</span>
+        <span class="k">Accept-Version</span><span class="v">v1</span>
+      </div>
+      <p style="margin-top:10px;font-size:12px;color:var(--color-text-secondary);font-family:var(--font-sans)">No body. Emoji in path, URL-encoded: <code>/reactions/%F0%9F%91%8D</code>. Returns 204.</p>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- POLLS -->
+<div class="section" id="polls">
+<div class="sec-title">Polls</div>
+<div class="sec-sub">Polls are created as a message of type POLL. These endpoints manage voting and results.</div>
+
+<div class="ep">
+  <div class="ep-head" onclick="toggle(this)">
+    <span class="method POST">POST</span>
+    <span class="ep-path">/conversations/:convId/messages (type=POLL)</span>
+    <span class="ep-desc">Create poll message</span>
+    <span class="chevron">▼</span>
+  </div>
+  <div class="ep-body">
+    <div class="tab-row">
+      <div class="tab on" onclick="tab(this,'rq-cp')">Request</div>
+      <div class="tab" onclick="tab(this,'rs-cp')">Response 201</div>
+    </div>
+    <div class="tab-panel on" id="rq-cp">
+      <div class="kv" style="margin-bottom:12px">
+        <span class="k">Authorization</span><span class="v">Bearer &lt;access_token&gt;</span>
+        <span class="k">Accept-Version</span><span class="v">v1</span>
+        <span class="k">Content-Type</span><span class="v">application/json</span>
+      </div>
+<pre>{
+  "type":    "POLL",
+  "content": null,
+  "metadata": {
+    "question":    "Which release day works?",
+    "options":     ["Friday", "Saturday", "Monday"],
+    "isMultiple":  false,
+    "isAnonymous": false,
+    "closesAt":    "2025-01-05T00:00:00Z"
+  }
+}</pre>
+    </div>
+    <div class="tab-panel" id="rs-cp">
+<pre>{
+  "success": true,
+  "data": {
+    "id":   "msg_poll123",
+    "type": "POLL",
+    "poll": {
+      "id":          "poll_abc",
+      "question":    "Which release day works?",
+      "isMultiple":  false,
+      "isAnonymous": false,
+      "closesAt":    "2025-01-05T00:00:00Z",
+      "totalVotes":  0,
+      "options": [
+        { "id": "opt_1", "text": "Friday",   "position": 1, "voteCount": 0 },
+        { "id": "opt_2", "text": "Saturday", "position": 2, "voteCount": 0 },
+        { "id": "opt_3", "text": "Monday",   "position": 3, "voteCount": 0 }
+      ]
+    },
+    "createdAt": "2025-01-01T10:00:00Z"
+  },
+  "meta": { ... }
+}</pre>
+    </div>
+  </div>
+</div>
+
+<div class="ep">
+  <div class="ep-head" onclick="toggle(this)">
+    <span class="method POST">POST</span>
+    <span class="ep-path">/conversations/:convId/messages/:messageId/poll/vote</span>
+    <span class="ep-desc">Cast vote</span>
+    <span class="chevron">▼</span>
+  </div>
+  <div class="ep-body">
+    <div class="tab-row">
+      <div class="tab on" onclick="tab(this,'rq-pv')">Request</div>
+      <div class="tab" onclick="tab(this,'rs-pv')">Response 200</div>
+    </div>
+    <div class="tab-panel on" id="rq-pv">
+      <div class="kv" style="margin-bottom:12px">
+        <span class="k">Authorization</span><span class="v">Bearer &lt;access_token&gt;</span>
+        <span class="k">Accept-Version</span><span class="v">v1</span>
+      </div>
+<pre>{
+  "optionIds": ["opt_1"]
+}</pre>
+    </div>
+    <div class="tab-panel" id="rs-pv">
+<pre>{
+  "success": true,
+  "data": {
+    "pollId":    "poll_abc",
+    "totalVotes": 7,
+    "options": [
+      { "id": "opt_1", "text": "Friday",   "voteCount": 4, "percentage": 57.1, "votedByMe": true },
+      { "id": "opt_2", "text": "Saturday", "voteCount": 2, "percentage": 28.6, "votedByMe": false },
+      { "id": "opt_3", "text": "Monday",   "voteCount": 1, "percentage": 14.3, "votedByMe": false }
+    ]
+  },
+  "meta": { ... }
+}</pre>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- CHANNELS -->
+<div class="section" id="channels">
+<div class="sec-title">Channels &amp; Streams</div>
+<div class="sec-sub">Public broadcast channels and live stream chats. Channels support mentions. Streams are high-volume short-lived.</div>
+
+<div class="ep">
+  <div class="ep-head" onclick="toggle(this)">
+    <span class="method GET">GET</span>
+    <span class="ep-path">/channels/discover?q=&amp;limit=20&amp;cursor=</span>
+    <span class="ep-desc">Browse public channels</span>
+    <span class="chevron">▼</span>
+  </div>
+  <div class="ep-body">
+    <div class="tab-row">
+      <div class="tab on" onclick="tab(this,'rs-disc')">Response 200</div>
+    </div>
+    <div class="tab-panel on" id="rs-disc">
+<pre>{
+  "success": true,
+  "data": [
+    {
+      "id":           "conv_ch123",
+      "type":         "CHANNEL",
+      "title":        "ZYNC Announcements",
+      "description":  "Official updates",
+      "avatarUrl":    "https://...",
+      "memberCount":  4820,
+      "isJoined":     false,
+      "createdAt":    "2024-06-01T00:00:00Z"
+    }
+  ],
+  "pagination": { ... },
+  "meta": { ... }
+}</pre>
+    </div>
+  </div>
+</div>
+
+<div class="ep">
+  <div class="ep-head" onclick="toggle(this)">
+    <span class="method POST">POST</span>
+    <span class="ep-path">/channels/:channelId/stream/start</span>
+    <span class="ep-desc">Start live stream</span>
+    <span class="chevron">▼</span>
+  </div>
+  <div class="ep-body">
+    <div class="tab-row">
+      <div class="tab on" onclick="tab(this,'rs-ss')">Response 200</div>
+    </div>
+    <div class="tab-panel on" id="rs-ss">
+<pre>{
+  "success": true,
+  "data": {
+    "streamId":   "stream_abc",
+    "channelId":  "conv_ch123",
+    "startedAt":  "2025-01-01T10:00:00Z",
+    "status":     "LIVE"
+  },
+  "meta": { ... }
+}</pre>
+      <p style="margin-top:8px;font-size:12px;color:var(--color-text-secondary);font-family:var(--font-sans)">Requires OWNER role. Activates STREAM-mode message handling on Kafka consumers.</p>
+    </div>
+  </div>
+</div>
+
+<div class="ep">
+  <div class="ep-head" onclick="toggle(this)">
+    <span class="method POST">POST</span>
+    <span class="ep-path">/channels/:channelId/ban/:userId</span>
+    <span class="ep-desc">Ban member</span>
+    <span class="chevron">▼</span>
+  </div>
+  <div class="ep-body">
+    <div class="tab-row">
+      <div class="tab on" onclick="tab(this,'rq-ban')">Request</div>
+    </div>
+    <div class="tab-panel on" id="rq-ban">
+      <div class="kv" style="margin-bottom:12px">
+        <span class="k">Authorization</span><span class="v">Bearer &lt;access_token&gt;</span>
+        <span class="k">Accept-Version</span><span class="v">v1</span>
+      </div>
+<pre>{
+  "reason":   "Spamming",
+  "durationHours": 24
+}</pre>
+      <p style="margin-top:8px;font-size:12px;color:var(--color-text-secondary);font-family:var(--font-sans)">Requires MODERATOR, ADMIN, or OWNER. <code>durationHours</code> null = permanent ban.</p>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- SEARCH -->
+<div class="section" id="search">
+<div class="sec-title">Search</div>
+<div class="sec-sub">Free tier: search within a single conversation only. Premium tier: cross-conversation full search.</div>
+
+<div class="ep">
+  <div class="ep-head" onclick="toggle(this)">
+    <span class="method GET">GET</span>
+    <span class="ep-path">/search/messages?q=review+PR&amp;convId=conv_abc&amp;limit=20</span>
+    <span class="ep-desc">Search messages</span>
+    <span class="chevron">▼</span>
+  </div>
+  <div class="ep-body">
+    <div class="tab-row">
+      <div class="tab on" onclick="tab(this,'rq-sm2')">Request</div>
+      <div class="tab" onclick="tab(this,'rs-sm2')">Response 200</div>
+    </div>
+    <div class="tab-panel on" id="rq-sm2">
+      <div class="kv">
+        <span class="k">Authorization</span><span class="v">Bearer &lt;access_token&gt;</span>
+        <span class="k">Accept-Version</span><span class="v">v1</span>
+      </div>
+      <p style="margin-top:10px;font-size:12px;color:var(--color-text-secondary);font-family:var(--font-sans)"><code>q</code> <span class="badge b-req">required</span> &nbsp; <code>convId</code> <span class="badge b-req">required for FREE</span> <span class="badge b-opt">optional for PREMIUM</span> &nbsp; <code>limit</code> default 20 &nbsp; <code>cursor</code></p>
+    </div>
+    <div class="tab-panel" id="rs-sm2">
+<pre>{
+  "success": true,
+  "data": [
+    {
+      "id":             "msg_abc789",
+      "conversationId": "conv_abc123",
+      "conversationTitle": "ZYNC Backend Team",
+      "sender": { "id": "usr_abc123", "displayName": "Krishna" },
+      "content":        "Hey @arun_zync can you review the PR?",
+      "highlight":      "can you <em>review</em> the <em>PR</em>",
+      "createdAt":      "2025-01-01T10:05:00Z"
+    }
+  ],
+  "pagination": { ... },
+  "meta": { ... }
+}</pre>
+    </div>
+  </div>
+</div>
+
+<div class="ep">
+  <div class="ep-head" onclick="toggle(this)">
+    <span class="method GET">GET</span>
+    <span class="ep-path">/search/conversations?q=backend&amp;limit=10</span>
+    <span class="ep-desc">Search conversations</span>
+    <span class="chevron">▼</span>
+  </div>
+  <div class="ep-body">
+    <div class="tab-row"><div class="tab on" onclick="tab(this,'rs-sc')">Response 200</div></div>
+    <div class="tab-panel on" id="rs-sc">
+<pre>{
+  "success": true,
+  "data": [
+    {
+      "id":          "conv_abc123",
+      "type":        "GROUP",
+      "title":       "ZYNC Backend Team",
+      "avatarUrl":   null,
+      "memberCount": 3,
+      "lastActivityAt": "2025-01-01T09:58:00Z"
+    }
+  ],
+  "meta": { ... }
+}</pre>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- NOTIFICATIONS -->
+<div class="section" id="notifications">
+<div class="sec-title">Notifications</div>
+<div class="sec-sub">In-app notification list and preference management.</div>
+
+<div class="ep">
+  <div class="ep-head" onclick="toggle(this)">
+    <span class="method GET">GET</span>
+    <span class="ep-path">/notifications?limit=20&amp;cursor=&amp;read=false</span>
+    <span class="ep-desc">List notifications</span>
+    <span class="chevron">▼</span>
+  </div>
+  <div class="ep-body">
+    <div class="tab-row">
+      <div class="tab on" onclick="tab(this,'rs-notif')">Response 200</div>
+    </div>
+    <div class="tab-panel on" id="rs-notif">
+<pre>{
+  "success": true,
+  "data": [
+    {
+      "id":   "notif_abc",
+      "type": "MENTION",
+      "read": false,
+      "actor": {
+        "id":          "usr_xyz789",
+        "displayName": "Arun",
+        "avatarUrl":   "https://..."
+      },
+      "context": {
+        "conversationId":    "conv_abc123",
+        "conversationTitle": "ZYNC Backend Team",
+        "messageId":         "msg_abc789",
+        "preview":           "Hey @krishna_dev can you review..."
+      },
+      "createdAt": "2025-01-01T10:05:00Z"
+    },
+    {
+      "id":   "notif_def",
+      "type": "REACTION",
+      "read": true,
+      "actor": { "id": "usr_xyz789", "displayName": "Arun" },
+      "context": {
+        "conversationId": "conv_abc123",
+        "messageId":      "msg_old",
+        "emoji":          "👍"
+      },
+      "createdAt": "2025-01-01T09:00:00Z"
+    }
+  ],
+  "pagination": { ... },
+  "meta": { ... }
+}</pre>
+    </div>
+  </div>
+</div>
+
+<div class="ep">
+  <div class="ep-head" onclick="toggle(this)">
+    <span class="method PATCH">PATCH</span>
+    <span class="ep-path">/notifications/preferences</span>
+    <span class="ep-desc">Update global prefs</span>
+    <span class="chevron">▼</span>
+  </div>
+  <div class="ep-body">
+    <div class="tab-row">
+      <div class="tab on" onclick="tab(this,'rq-np')">Request</div>
+    </div>
+    <div class="tab-panel on" id="rq-np">
+      <div class="kv" style="margin-bottom:12px">
+        <span class="k">Authorization</span><span class="v">Bearer &lt;access_token&gt;</span>
+        <span class="k">Accept-Version</span><span class="v">v1</span>
+      </div>
+<pre>{
+  "mentionsEnabled":     true,
+  "reactionsEnabled":    false,
+  "newMessageEnabled":   true,
+  "newContactEnabled":   true,
+  "quietHoursStart":     "22:00",
+  "quietHoursEnd":       "07:00"
+}</pre>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- MEDIA -->
+<div class="section" id="media">
+<div class="sec-title">Media uploads</div>
+<div class="sec-sub">Two-step upload: get a pre-signed S3 URL, upload directly, then confirm to get the CDN URL.</div>
+
+<div class="ep">
+  <div class="ep-head" onclick="toggle(this)">
+    <span class="method POST">POST</span>
+    <span class="ep-path">/media/presign</span>
+    <span class="ep-desc">Get upload URL</span>
+    <span class="chevron">▼</span>
+  </div>
+  <div class="ep-body">
+    <div class="tab-row">
+      <div class="tab on" onclick="tab(this,'rq-ps')">Request</div>
+      <div class="tab" onclick="tab(this,'rs-ps')">Response 200</div>
+    </div>
+    <div class="tab-panel on" id="rq-ps">
+      <div class="kv" style="margin-bottom:12px">
+        <span class="k">Authorization</span><span class="v">Bearer &lt;access_token&gt;</span>
+        <span class="k">Accept-Version</span><span class="v">v1</span>
+        <span class="k">Content-Type</span><span class="v">application/json</span>
+      </div>
+<pre>{
+  "fileName": "screenshot.jpg",
+  "mimeType": "image/jpeg",
+  "size":     204800,
+  "context":  "MESSAGE"
+}</pre>
+      <p style="margin-top:8px;font-size:12px;color:var(--color-text-secondary);font-family:var(--font-sans)"><code>context</code>: MESSAGE | AVATAR | CHANNEL_AVATAR &nbsp;|&nbsp; Free max: 25MB, Premium max: 500MB</p>
+    </div>
+    <div class="tab-panel" id="rs-ps">
+<pre>{
+  "success": true,
+  "data": {
+    "mediaId":   "med_abc123",
+    "uploadUrl": "https://zync-uploads.s3.amazonaws.com/...",
+    "expiresIn": 300,
+    "fields": {
+      "Content-Type": "image/jpeg",
+      "key":          "uploads/med_abc123.jpg",
+      "x-amz-acl":    "private"
+    }
+  },
+  "meta": { ... }
+}</pre>
+    </div>
+  </div>
+</div>
+
+<div class="ep">
+  <div class="ep-head" onclick="toggle(this)">
+    <span class="method POST">POST</span>
+    <span class="ep-path">/media/confirm</span>
+    <span class="ep-desc">Confirm upload + get CDN URL</span>
+    <span class="chevron">▼</span>
+  </div>
+  <div class="ep-body">
+    <div class="tab-row">
+      <div class="tab on" onclick="tab(this,'rq-mc')">Request</div>
+      <div class="tab" onclick="tab(this,'rs-mc')">Response 200</div>
+    </div>
+    <div class="tab-panel on" id="rq-mc">
+      <div class="kv" style="margin-bottom:12px">
+        <span class="k">Authorization</span><span class="v">Bearer &lt;access_token&gt;</span>
+        <span class="k">Accept-Version</span><span class="v">v1</span>
+      </div>
+<pre>{
+  "mediaId": "med_abc123"
+}</pre>
+    </div>
+    <div class="tab-panel" id="rs-mc">
+<pre>{
+  "success": true,
+  "data": {
+    "mediaId":  "med_abc123",
+    "cdnUrl":   "https://cdn.zync.io/uploads/med_abc123.jpg",
+    "mimeType": "image/jpeg",
+    "size":     204800
+  },
+  "meta": { ... }
+}</pre>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- SUBSCRIPTIONS -->
+<div class="section" id="subscriptions">
+<div class="sec-title">Subscriptions</div>
+<div class="sec-sub">Premium plan management and billing history.</div>
+
+<div class="ep">
+  <div class="ep-head" onclick="toggle(this)">
+    <span class="method GET">GET</span>
+    <span class="ep-path">/subscriptions/me</span>
+    <span class="ep-desc">Current plan</span>
+    <span class="chevron">▼</span>
+  </div>
+  <div class="ep-body">
+    <div class="tab-row"><div class="tab on" onclick="tab(this,'rs-sub')">Response 200</div></div>
+    <div class="tab-panel on" id="rs-sub">
+<pre>{
+  "success": true,
+  "data": {
+    "tier":       "PREMIUM",
+    "status":     "ACTIVE",
+    "startedAt":  "2024-12-01T00:00:00Z",
+    "expiresAt":  "2025-12-01T00:00:00Z",
+    "paymentRef": "stripe_sub_abc123",
+    "limits": {
+      "messagesPerMin":    300,
+      "searchScope":       "GLOBAL",
+      "maxFileSize":       "500MB",
+      "refreshTokenDays":  30
+    }
+  },
+  "meta": { ... }
+}</pre>
+    </div>
+  </div>
+</div>
+
+<div class="ep">
+  <div class="ep-head" onclick="toggle(this)">
+    <span class="method POST">POST</span>
+    <span class="ep-path">/subscriptions/upgrade</span>
+    <span class="ep-desc">Initiate upgrade</span>
+    <span class="chevron">▼</span>
+  </div>
+  <div class="ep-body">
+    <div class="tab-row">
+      <div class="tab on" onclick="tab(this,'rs-upg')">Response 200</div>
+    </div>
+    <div class="tab-panel on" id="rs-upg">
+<pre>{
+  "success": true,
+  "data": {
+    "paymentIntentId": "pi_stripe_abc",
+    "clientSecret":    "pi_abc_secret_xyz",
+    "amount":          999,
+    "currency":        "INR",
+    "redirectUrl":     "https://billing.zync.io/checkout/pi_abc"
+  },
+  "meta": { ... }
+}</pre>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- WEBSOCKET -->
+<div class="section" id="websocket">
+<div class="sec-title">WebSocket — STOMP</div>
+<div class="sec-sub">Real-time event delivery. Connect with a 30-second WS ticket obtained from POST /auth/ws-ticket.</div>
+
+<div class="ep">
+  <div class="ep-head" onclick="toggle(this)">
+    <span class="method WS">WS</span>
+    <span class="ep-path">GET /ws?ticket=wst_xxx  (Upgrade: websocket)</span>
+    <span class="ep-desc">Connect</span>
+    <span class="chevron">▼</span>
+  </div>
+  <div class="ep-body">
+    <div class="tab-row"><div class="tab on" onclick="tab(this,'rq-ws')">Handshake + CONNECT frame</div></div>
+    <div class="tab-panel on" id="rq-ws">
+      <div class="kv" style="margin-bottom:12px">
+        <span class="k">Upgrade</span><span class="v">websocket</span>
+        <span class="k">X-Device-ID</span><span class="v">dev_iphone15_abc123</span>
+        <span class="k">Accept-Version</span><span class="v">v1</span>
+      </div>
+<pre>CONNECT
+accept-version:1.2
+heart-beat:10000,10000</pre>
+      <p style="margin-top:10px;font-size:12px;color:var(--color-text-secondary);font-family:var(--font-sans)">Ticket is one-time use. Validated on HTTP upgrade before STOMP handshake. Expired or replayed tickets → 401 and connection refused.</p>
+    </div>
+  </div>
+</div>
+
+<div class="ep">
+  <div class="ep-head" onclick="toggle(this)">
+    <span class="method WS">SUB</span>
+    <span class="ep-path">/topic/conversation.{convId}</span>
+    <span class="ep-desc">All conversation events</span>
+    <span class="chevron">▼</span>
+  </div>
+  <div class="ep-body">
+    <div class="tab-row">
+      <div class="tab on" onclick="tab(this,'rs-wsc')">Payload examples</div>
+    </div>
+    <div class="tab-panel on" id="rs-wsc">
+<pre>MESSAGE_CREATED:
+{
+  "eventType":      "MESSAGE_CREATED",
+  "eventId":        "evt_abc",
+  "conversationId": "conv_abc123",
+  "timestamp":      "2025-01-01T10:05:00Z",
+  "payload": {
+    "messageId":  "msg_abc789",
+    "senderId":   "usr_abc123",
+    "type":       "TEXT",
+    "content":    "Hey @arun_zync review the PR?",
+    "mentions":   ["usr_xyz789"],
+    "replyToId":  null,
+    "createdAt":  "2025-01-01T10:05:00Z"
+  }
+}
+
+MESSAGE_EDITED:
+{
+  "eventType": "MESSAGE_EDITED",
+  "payload": {
+    "messageId":  "msg_abc789",
+    "newContent": "Hey @arun_zync please review PR #42",
+    "editedAt":   "2025-01-01T10:07:00Z"
+  }
+}
+
+MESSAGE_DELETED:
+{
+  "eventType": "MESSAGE_DELETED",
+  "payload": {
+    "messageId":  "msg_abc789",
+    "deleteType": "DELETE_FOR_EVERYONE",
+    "deletedAt":  "2025-01-01T10:08:00Z"
+  }
+}
+
+READ_RECEIPT:
+{
+  "eventType": "READ_RECEIPT",
+  "payload": {
+    "userId":            "usr_xyz789",
+    "lastReadMessageId": "msg_abc789",
+    "readAt":            "2025-01-01T10:06:00Z"
+  }
+}
+
+REACTION_ADDED:
+{
+  "eventType": "REACTION_ADDED",
+  "payload": {
+    "messageId": "msg_abc789",
+    "userId":    "usr_xyz789",
+    "emoji":     "👍"
+  }
+}</pre>
+    </div>
+  </div>
+</div>
+
+<div class="ep">
+  <div class="ep-head" onclick="toggle(this)">
+    <span class="method WS">SEND</span>
+    <span class="ep-path">/app/conversation.{convId}/typing</span>
+    <span class="ep-desc">Typing indicator</span>
+    <span class="chevron">▼</span>
+  </div>
+  <div class="ep-body">
+    <div class="tab-row">
+      <div class="tab on" onclick="tab(this,'rq-ty')">Send frame</div>
+      <div class="tab" onclick="tab(this,'rs-ty')">Broadcast payload</div>
+    </div>
+    <div class="tab-panel on" id="rq-ty">
+<pre>SEND
+destination:/app/conversation.conv_abc123/typing
+content-type:application/json
+
+{ "typing": true }</pre>
+    </div>
+    <div class="tab-panel" id="rs-ty">
+<pre>Broadcast to: /topic/conversation.conv_abc123.typing
+{
+  "eventType":      "TYPING_STARTED",
+  "conversationId": "conv_abc123",
+  "timestamp":      "2025-01-01T10:05:01Z",
+  "payload": {
+    "userId":      "usr_abc123",
+    "displayName": "Krishna"
+  }
+}</pre>
+    </div>
+  </div>
+</div>
+
+<div class="ep">
+  <div class="ep-head" onclick="toggle(this)">
+    <span class="method WS">SUB</span>
+    <span class="ep-path">/user/queue/notifications</span>
+    <span class="ep-desc">Private notifications</span>
+    <span class="chevron">▼</span>
+  </div>
+  <div class="ep-body">
+    <div class="tab-row"><div class="tab on" onclick="tab(this,'rs-wn')">Payload example</div></div>
+    <div class="tab-panel on" id="rs-wn">
+<pre>{
+  "eventType": "MENTION",
+  "eventId":   "evt_notif_abc",
+  "timestamp": "2025-01-01T10:05:00Z",
+  "payload": {
+    "notificationId":    "notif_abc",
+    "actor": {
+      "id":          "usr_xyz789",
+      "displayName": "Arun",
+      "avatarUrl":   "https://..."
+    },
+    "context": {
+      "conversationId":    "conv_abc123",
+      "conversationTitle": "ZYNC Backend Team",
+      "messageId":         "msg_abc789",
+      "preview":           "Hey @krishna_dev can you review..."
+    }
+  }
+}</pre>
+    </div>
+  </div>
+</div>
+
+<div class="ep">
+  <div class="ep-head" onclick="toggle(this)">
+    <span class="method WS">SUB</span>
+    <span class="ep-path">/user/queue/errors</span>
+    <span class="ep-desc">Client error feedback</span>
+    <span class="chevron">▼</span>
+  </div>
+  <div class="ep-body">
+    <div class="tab-row"><div class="tab on" onclick="tab(this,'rs-we')">Payload example</div></div>
+    <div class="tab-panel on" id="rs-we">
+<pre>{
+  "eventType": "RATE_LIMITED",
+  "payload": {
+    "code":       "RATE_LIMIT_EXCEEDED",
+    "message":    "Too many messages. Slow down.",
+    "retryAfter": 12
+  }
+}</pre>
+    </div>
+  </div>
+</div>
+</div>
+
+</div>
+</div>
+
+<script>
+function show(id, el) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  el.classList.add('active');
+}
+function toggle(head) {
+  const body = head.nextElementSibling;
+  const ch = head.querySelector('.chevron');
+  const open = body.classList.toggle('open');
+  ch.classList.toggle('open', open);
+}
+function tab(el, panelId) {
+  const row = el.closest('.tab-row');
+  const body = row.closest('.ep-body');
+  row.querySelectorAll('.tab').forEach(t => t.classList.remove('on'));
+  body.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('on'));
+  el.classList.add('on');
+  document.getElementById(panelId).classList.add('on');
+}
+</script>

@@ -1,0 +1,97 @@
+# ╔══════════════════════════════════════════════════════════════════╗
+# ║  ZYNC — Prometheus Configuration (Development)                  ║
+# ║  Scrapes all 7 microservices + Gateway + Eureka via /actuator   ║
+# ╚══════════════════════════════════════════════════════════════════╝
+
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+scrape_configs:
+
+  # ── Prometheus self-monitoring ──
+  - job_name: "prometheus"
+    static_configs:
+      - targets: ["localhost:9090"]
+
+  # ── ZYNC API Gateway ──
+  - job_name: "zync-gateway"
+    metrics_path: /actuator/prometheus
+    static_configs:
+      - targets: ["host.docker.internal:8080"]
+        labels:
+          service: "zync-gateway"
+          domain: "infrastructure"
+
+  # ── ZYNC Eureka Server ──
+  - job_name: "zync-eureka"
+    metrics_path: /actuator/prometheus
+    static_configs:
+      - targets: ["host.docker.internal:8761"]
+        labels:
+          service: "zync-eureka"
+          domain: "infrastructure"
+
+  # ── Auth Service ──
+  - job_name: "zync-auth-service"
+    metrics_path: /actuator/prometheus
+    static_configs:
+      - targets: ["host.docker.internal:8081"]
+        labels:
+          service: "zync-auth-service"
+          domain: "user-domain"
+
+  # ── User Service ──
+  - job_name: "zync-user-service"
+    metrics_path: /actuator/prometheus
+    static_configs:
+      - targets: ["host.docker.internal:8082"]
+        labels:
+          service: "zync-user-service"
+          domain: "user-domain"
+
+  # ── Movie Service ──
+  - job_name: "zync-movie-service"
+    metrics_path: /actuator/prometheus
+    static_configs:
+      - targets: ["host.docker.internal:8083"]
+        labels:
+          service: "zync-movie-service"
+          domain: "streaming-domain"
+
+  # ── Streaming Service ──
+  - job_name: "zync-streaming-service"
+    metrics_path: /actuator/prometheus
+    static_configs:
+      - targets: ["host.docker.internal:8084"]
+        labels:
+          service: "zync-streaming-service"
+          domain: "streaming-domain"
+
+  # ── Watch Party Service ──
+  - job_name: "zync-watchparty-service"
+    metrics_path: /actuator/prometheus
+    static_configs:
+      - targets: ["host.docker.internal:8085"]
+        labels:
+          service: "zync-watchparty-service"
+          domain: "streaming-domain"
+
+  # ── Chat Service ──
+  - job_name: "zync-chat-service"
+    metrics_path: /actuator/prometheus
+    static_configs:
+      - targets: ["host.docker.internal:8086"]
+        labels:
+          service: "zync-chat-service"
+          domain: "user-domain"
+
+  # ── Notification Service ──
+  - job_name: "zync-notification-service"
+    metrics_path: /actuator/prometheus
+    static_configs:
+      - targets: ["host.docker.internal:8087"]
+        labels:
+          service: "zync-notification-service"
+          domain: "user-domain"
+

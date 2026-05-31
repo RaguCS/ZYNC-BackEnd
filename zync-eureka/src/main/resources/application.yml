@@ -1,0 +1,70 @@
+# ╔══════════════════════════════════════════════════════════════╗
+# ║  ZYNC Eureka Server Configuration                          ║
+# ║  Port: 8761 (standard Eureka port)                         ║
+# ║  Dashboard: http://localhost:8761 (admin/admin)            ║
+# ╚══════════════════════════════════════════════════════════════╝
+
+server:
+  port: 8761
+
+spring:
+  application:
+    name: zync-eureka
+  threads:
+    virtual:
+      enabled: true
+
+  # ── Dashboard credentials (HTTP Basic) ──
+  security:
+    user:
+      name: admin
+      password: ${EUREKA_PASSWORD:-admin}  # <-- CHANGE IN PRODUCTION
+
+eureka:
+  # ── Server-side config ──
+  server:
+    # Disable self-preservation in dev (avoids stale instances)
+    # In production, enable this (prevents mass deregistration on network partition)
+    enable-self-preservation: false
+
+    # How often to evict expired instances (default 60s, faster in dev)
+    eviction-interval-timer-in-ms: 5000
+
+    # Don't wait for instances to sync (single-node setup)
+    wait-time-in-ms-when-sync-empty: 0
+
+  # ── Client-side config (Eureka is also a client of itself in clustered mode) ──
+  client:
+    # Don't register with itself (standalone single-node)
+    register-with-eureka: false
+    # Don't fetch registry from itself
+    fetch-registry: false
+
+    service-url:
+      defaultZone: http://localhost:8761/eureka/
+
+  instance:
+    hostname: localhost
+    prefer-ip-address: true
+    ip-address: 127.0.0.1
+
+# ── Actuator ──
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health, info, metrics, prometheus
+  endpoint:
+    health:
+      show-details: always
+
+# ── Logging ──
+logging:
+  file:
+    name: ../logs/${spring.application.name}.log
+  level:
+    com.netflix.eureka: WARN
+    com.netflix.discovery: WARN
+    org.springframework.cloud.netflix: INFO
+    com.zync: INFO
+

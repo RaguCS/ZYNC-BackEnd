@@ -1,0 +1,230 @@
+# ╔══════════════════════════════════════════════════════════════════╗
+# ║  ZYNC API Gateway — Spring Cloud Gateway (Reactive)            ║
+# ║  Port: 8080 (single entry point for all clients)               ║
+# ║  Routes to downstream services via Eureka service discovery    ║
+# ╚══════════════════════════════════════════════════════════════════╝
+
+server:
+  port: 8080
+
+spring:
+  config:
+    import: classpath:zync-features.yml
+  application:
+    name: zync-gateway
+
+  # ── Redis (rate limiting + future token cache) ──
+  data:
+    redis:
+      host: localhost
+      port: 6379
+
+  cloud:
+    gateway:
+      server:
+        webflux:
+          # ── Global defaults ──
+          default-filters:
+            - DedupeResponseHeader=Access-Control-Allow-Origin Access-Control-Allow-Credentials, RETAIN_FIRST
+
+          # ──────────────────────────────────────────────────
+          #  ROUTE DEFINITIONS
+          #  Each route: uri = lb://{EUREKA-SERVICE-ID}
+          #  Gateway resolves service address from Eureka
+          # ──────────────────────────────────────────────────
+          routes:
+
+            # ── Auth Service (public endpoints — no JWT required) ──
+            - id: auth-service
+              uri: lb://ZYNC-AUTH-SERVICE
+              predicates:
+                - Path=/auth/**
+              filters:
+                - name: CircuitBreaker
+                  args:
+                    name: auth-cb
+                    fallbackUri: forward:/fallback
+
+            # ── User Service ──
+            - id: user-service
+              uri: lb://ZYNC-USER-SERVICE
+              predicates:
+                - Path=/users/**,/subscriptions/**
+              filters:
+                - name: CircuitBreaker
+                  args:
+                    name: user-cb
+                    fallbackUri: forward:/fallback
+                - name: RequestRateLimiter
+                  args:
+                    redis-rate-limiter.replenishRate: 20
+                    redis-rate-limiter.burstCapacity: 40
+                    redis-rate-limiter.requestedTokens: 1
+                    key-resolver: "#{@userOrIpKeyResolver}"
+
+            # ── Chat Service (REST endpoints) ──
+            - id: chat-service
+              uri: lb://ZYNC-CHAT-SERVICE
+              predicates:
+                # /notifications/** removed — owned by notification-service (was a duplicate route from Phase 2)
+                - Path=/conversations/**,/media/**,/channels/**,/search/**
+              filters:
+                - name: CircuitBreaker
+                  args:
+                    name: chat-cb
+                    fallbackUri: forward:/fallback
+                - name: RequestRateLimiter
+                  args:
+                    redis-rate-limiter.replenishRate: 30
+                    redis-rate-limiter.burstCapacity: 60
+                    redis-rate-limiter.requestedTokens: 1
+                    key-resolver: "#{@userOrIpKeyResolver}"
+
+            # ── Chat Service (WebSocket — STOMP at /ws) ──
+            - id: chat-websocket
+              uri: lb:ws://ZYNC-CHAT-SERVICE
+              predicates:
+                - Path=/ws/**
+
+            # ── Movie Service (REST) ──
+            - id: movie-service
+              uri: lb://ZYNC-MOVIE-SERVICE
+              predicates:
+                - Path=/movies/**,/admin/movies/**,/admin/categories/**,/admin/analytics,/admin/users/**
+              filters:
+                - name: CircuitBreaker
+                  args:
+                    name: movie-cb
+                    fallbackUri: forward:/fallback
+
+            # ── Movie Service (GraphQL + GraphiQL playground) ──
+            - id: movie-graphql
+              uri: lb://ZYNC-MOVIE-SERVICE
+              predicates:
+                - Path=/graphql,/graphiql
+              filters:
+                - name: CircuitBreaker
+                  args:
+                    name: movie-cb
+                    fallbackUri: forward:/fallback
+
+            # ── Streaming Service ──
+            - id: streaming-service
+              uri: lb://ZYNC-STREAMING-SERVICE
+              predicates:
+                - Path=/stream/**,/admin/stream/**
+              filters:
+                - name: CircuitBreaker
+                  args:
+                    name: streaming-cb
+                    fallbackUri: forward:/fallback
+                - name: RequestRateLimiter
+                  args:
+                    redis-rate-limiter.replenishRate: 10
+                    redis-rate-limiter.burstCapacity: 20
+                    redis-rate-limiter.requestedTokens: 1
+                    key-resolver: "#{@userOrIpKeyResolver}"
+
+            # ── Watch Party Service (REST) ──
+            - id: watchparty-service
+              uri: lb://ZYNC-WATCHPARTY-SERVICE
+              predicates:
+                - Path=/party/**
+              filters:
+                - name: CircuitBreaker
+                  args:
+                    name: party-cb
+                    fallbackUri: forward:/fallback
+
+            # ── Watch Party Service (WebSocket) ──
+            - id: watchparty-websocket
+              uri: lb:ws://ZYNC-WATCHPARTY-SERVICE
+              predicates:
+                - Path=/ws/party/**
+
+            # ── Notification Service ──
+            - id: notification-service
+              uri: lb://ZYNC-NOTIFICATION-SERVICE
+              predicates:
+                - Path=/notifications/**
+              filters:
+                - name: CircuitBreaker
+                  args:
+                    name: notification-cb
+                    fallbackUri: forward:/fallback
+
+# ── Eureka ──
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:8761/eureka/
+    fetch-registry: true
+    register-with-eureka: true
+  instance:
+    prefer-ip-address: true
+    ip-address: 127.0.0.1
+
+# ── JWT (shared secret — same as Auth Service) ──
+jwt:
+  secret: zync-shared-jwt-secret-key-must-be-at-least-256-bits-long-for-hs256
+
+# ── Resilience4j Circuit Breaker ──
+resilience4j:
+  circuitbreaker:
+    configs:
+      default:
+        slidingWindowSize: 10
+        failureRateThreshold: 50
+        waitDurationInOpenState: 30s
+        permittedNumberOfCallsInHalfOpenState: 3
+        slowCallDurationThreshold: 2s
+        slowCallRateThreshold: 80
+    instances:
+      auth-cb:
+        baseConfig: default
+      user-cb:
+        baseConfig: default
+      chat-cb:
+        baseConfig: default
+        slidingWindowSize: 20
+      movie-cb:
+        baseConfig: default
+        failureRateThreshold: 40
+        waitDurationInOpenState: 20s
+      streaming-cb:
+        baseConfig: default
+        failureRateThreshold: 30
+        waitDurationInOpenState: 15s
+      party-cb:
+        baseConfig: default
+      notification-cb:
+        baseConfig: default
+
+  timelimiter:
+    configs:
+      default:
+        timeoutDuration: 5s
+
+# ── Actuator ──
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health, info, gateway, metrics, prometheus, circuitbreakers
+  endpoint:
+    health:
+      show-details: always
+    gateway:
+      enabled: true
+
+# -- Logging --
+logging:
+  file:
+    name: ../logs/${spring.application.name}.log
+  level:
+    com.zync.gateway: DEBUG
+    org.springframework.cloud.gateway: INFO
+    io.github.resilience4j: INFO
+    com.netflix.eureka: WARN
+    com.netflix.discovery: WARN
+

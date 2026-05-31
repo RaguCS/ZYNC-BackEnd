@@ -1,0 +1,126 @@
+# ╔══════════════════════════════════════════════════════════════════════════════╗
+# ║  ZYNC Feature Flags — REFERENCE DOCUMENT                                   ║
+# ║                                                                            ║
+# ║  ⚠️  THIS FILE IS FOR DOCUMENTATION ONLY.                                  ║
+# ║  The actual source of truth is:                                            ║
+# ║     zync-common/src/main/resources/zync-features.yml                       ║
+# ║                                                                            ║
+# ║  All services import that file via:                                        ║
+# ║     spring.config.import=classpath:zync-features.yml                       ║
+# ║                                                                            ║
+# ║  To change any feature flag, edit the file in zync-common.                 ║
+# ║  Dev profile overrides are in the same file (--- separator).               ║
+# ╚══════════════════════════════════════════════════════════════════════════════╝
+
+zync:
+  features:
+
+    # ── DATABASE ──────────────────────────────────────────────────────────────
+    # Controls which databases are used.
+    database:
+      use-real-db: true             # true  = Supabase PostgreSQL
+                                    # false = H2 in-memory (no external DB needed)
+      cassandra-enabled: true       # true  = Astra DB Cassandra for Chat messages
+                                    # false = Chat uses PostgreSQL only (no Cassandra)
+
+    # ── AUTHENTICATION ────────────────────────────────────────────────────────
+    # Controls JWT validation and auth enforcement.
+    auth:
+      jwt-validation: true          # true  = JWT required on protected endpoints
+                                    # false = all requests pass through (dev testing)
+                                    #         Gateway injects fake X-User-ID=dev-user
+                                    #         Services skip token extraction
+      otp-verification: true        # true  = OTP required after registration
+                                    # false = users auto-verified on register (dev)
+
+    # ── TRACING ───────────────────────────────────────────────────────────────
+    # Controls distributed tracing propagation across all transports.
+    tracing:
+      enabled: true                 # true  = W3C traceparent on all HTTP requests
+                                    # false = no trace IDs generated, no MDC, no trace headers
+      grpc-propagation: true        # true  = gRPC calls carry traceparent in metadata
+                                    # false = gRPC interceptors skip trace injection/extraction
+      kafka-propagation: true       # true  = Kafka records carry trace headers
+                                    # false = Kafka publish/consume skip trace headers
+      websocket-propagation: true   # true  = WebSocket STOMP frames carry trace context
+                                    # false = WebSocket interceptor becomes passthrough
+      log-requests: true            # true  = log entry/exit for every HTTP request
+                                    # false = suppress per-request log lines (quieter logs)
+
+    # ── RESILIENCE ────────────────────────────────────────────────────────────
+    # Controls circuit breakers, retries, and rate limiting.
+    resilience:
+      circuit-breaker: true         # true  = Resilience4j circuit breaker active
+                                    # false = circuit breaker never opens (passthrough)
+                                    #         (sets threshold=100%, minCalls=100)
+      retry: true                   # true  = retry failed gRPC calls (3 attempts, exp backoff)
+                                    # false = single attempt only (fail fast)
+      rate-limiting: true           # true  = Redis-based rate limiting at Gateway
+                                    # false = no rate limits (all requests pass through)
+
+    # ── KAFKA ─────────────────────────────────────────────────────────────────
+    # Controls event publishing to Kafka topics.
+    kafka:
+      events-enabled: true          # true  = services publish events to Kafka topics
+                                    # false = event publishing becomes silent no-op
+                                    #         (useful when Kafka container is not running)
+
+    # ── SERVICE DISCOVERY ─────────────────────────────────────────────────────
+    # Controls Eureka registration and discovery.
+    eureka:
+      enabled: true                 # true  = register with Eureka, discover via lb://
+                                    # false = direct localhost URLs (standalone testing)
+
+    # ── STREAMING ─────────────────────────────────────────────────────────────
+    # Controls Streaming Service behaviour.
+    streaming:
+      auto-transcode: false         # true  = FFmpeg transcoding starts automatically when
+                                    #         MOVIE_ADDED Kafka event is consumed.
+                                    # false = transcoding must be triggered manually via
+                                    #         POST /admin/stream/{movieId}/transcode
+                                    # Prerequisites to enable: FFmpeg installed (brew install ffmpeg)
+                                    #   and ~/zync-media/videos/{movieId}/source.mp4 present.
+
+    # ── SECURITY ──────────────────────────────────────────────────────────────
+    # Controls security hardening features across all services.
+    security:
+      headers-enabled: true         # true  = add X-Content-Type-Options, X-Frame-Options,
+                                    #         HSTS, CSP, Permissions-Policy to all responses
+                                    # false = no security headers (dev)
+      request-size-limit-enabled: true  # true  = reject requests > max-request-body-bytes
+                                    # false = no body size enforcement
+      max-request-body-bytes: 10485760  # 10MB default. Set lower for API-only services.
+      brute-force-protection-enabled: true  # true  = Redis-backed failed login rate limiting
+                                    # false = no login attempt tracking
+      max-failed-login-attempts: 5  # Lock out IP after this many failures
+      login-lockout-seconds: 900    # 15 minutes lockout
+      admin-ip-whitelist-enabled: false  # true  = /admin/** restricted to allowed IPs only
+                                    # false = any IP can access admin (rely on role check)
+      admin-allowed-ips: "127.0.0.1,::1"  # Comma-separated IPs for admin access
+      api-key-validation-enabled: false  # true  = require X-Api-Key for inter-service HTTP
+                                    # false = no internal API key check
+      internal-api-key: "zync-internal-key-change-in-prod"  # Shared secret for service-to-service
+      audit-logging-enabled: true   # true  = log blocked requests, failed logins, oversized payloads
+                                    # false = silent rejection
+
+
+# ═══════════════════════════════════════════════════════════════════════════════
+#  RECOMMENDED DEV OVERRIDES
+#  Copy these into application-dev.properties to disable features locally:
+# ═══════════════════════════════════════════════════════════════════════════════
+#
+#  zync.features.database.use-real-db=false
+#  zync.features.database.cassandra-enabled=false
+#  zync.features.auth.jwt-validation=false
+#  zync.features.auth.otp-verification=false
+#  zync.features.tracing.enabled=true
+#  zync.features.tracing.log-requests=false
+#  zync.features.resilience.circuit-breaker=false
+#  zync.features.resilience.retry=false
+#  zync.features.resilience.rate-limiting=false
+#  zync.features.kafka.events-enabled=false
+#  zync.features.eureka.enabled=true
+#  zync.features.security.headers-enabled=false
+#  zync.features.security.brute-force-protection-enabled=false
+#  zync.features.security.request-size-limit-enabled=false
+

@@ -1,0 +1,78 @@
+type Query {
+    movies(page: Int, size: Int): MoviePage!
+    movie(id: ID!): Movie
+    searchMovies(query: String!, page: Int, size: Int): MoviePage!
+    categories: [Category!]!
+    moviesByCategory(categoryId: ID!, page: Int, size: Int): MoviePage!
+    trendingMovies(page: Int, size: Int): MoviePage!
+    recommendations(movieId: ID!, page: Int, size: Int): MoviePage!
+}
+
+type Movie {
+    id: ID!
+    title: String!
+    description: String
+    releaseYear: Int
+    durationMins: Int
+    contentRating: String
+    posterUrl: String
+    backdropUrl: String
+    trailerUrl: String
+    director: String
+    language: String
+    premium: Boolean!
+    status: MovieStatus!
+    averageRating: Float!
+    totalRatings: Int!
+    viewCount: Int!
+    categories: [Category!]!
+    cast: [MovieCast!]!
+    createdAt: String
+    updatedAt: String
+}
+
+type Category {
+    id: ID!
+    name: String!
+    slug: String!
+    description: String
+    iconUrl: String
+    active: Boolean!
+}
+
+type CastMember {
+    id: ID!
+    name: String!
+    photoUrl: String
+    bio: String
+    nationality: String
+}
+
+type MovieCast {
+    castMember: CastMember!
+    characterName: String
+    roleType: RoleType!
+    castOrder: Int!
+}
+
+type MoviePage {
+    content: [Movie!]!
+    page: Int!
+    size: Int!
+    totalElements: Int!
+    totalPages: Int!
+    hasNext: Boolean!
+}
+
+enum MovieStatus {
+    ACTIVE
+    INACTIVE
+    PROCESSING
+    ARCHIVED
+}
+
+enum RoleType {
+    LEAD
+    SUPPORTING
+    CAMEO
+}

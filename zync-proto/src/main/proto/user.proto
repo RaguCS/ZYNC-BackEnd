@@ -1,0 +1,168 @@
+syntax = "proto3";
+
+package zync.user.v1;
+
+option java_multiple_files = true;
+option java_package = "com.zync.proto.user";
+option java_outer_classname = "UserProto";
+
+// ─────────────────────────────────────────────────────────────
+// UserService — exposed by User Service (gRPC port 9082)
+//
+// Callers:
+//   • Auth Service       → CreateUser (on register), GetUser (on login)
+//   • Chat Service       → GetUser, GetUsersByIds, AreFriends, IsBlocked
+//   • Watch Party Service→ ValidateMembers, GetUsersByIds (room member profiles)
+//   • Movie Service      → GetWatchHistory (for recommendation context)
+// ─────────────────────────────────────────────────────────────
+
+service UserService {
+
+  // ── Single user lookup ──
+  // Returns full profile for one user by ID.
+  // Used by Auth (on login), Chat (sender profile), Watch Party (host profile).
+  rpc GetUser (GetUserRequest) returns (UserProfile);
+
+  // ── Batch user lookup ──
+  // Returns profiles for multiple user IDs in one call.
+  // Used by Chat (conversation member list), Watch Party (room member list).
+  rpc GetUsersByIds (GetUsersByIdsRequest) returns (GetUsersByIdsResponse);
+
+  // ── Create user ──
+  // Called by Auth Service after successful OTP verification during registration.
+  // Creates the user_profiles record in User Service's database.
+  rpc CreateUser (CreateUserRequest) returns (UserProfile);
+
+  // ── Member validation ──
+  // Checks whether all given user IDs are valid, active accounts.
+  // Used by Watch Party before allowing users to join a room.
+  rpc ValidateMembers (ValidateMembersRequest) returns (ValidateMembersResponse);
+
+  // ── Watch history ──
+  // Returns paginated watch history for a user (most recent first).
+  // Used by Movie Service to build AI recommendation context.
+  rpc GetWatchHistory (GetWatchHistoryRequest) returns (WatchHistoryResponse);
+
+  // ── Update watch progress ──
+  // Called by Streaming Service every 30s during playback.
+  rpc UpdateProgress (UpdateProgressRequest) returns (Empty);
+
+  // ── Friendship check ──
+  // Returns whether two users are friends (status = ACCEPTED).
+  // Used by Chat Service to enforce "friends-only DM" policy.
+  rpc AreFriends (AreFriendsRequest) returns (AreFriendsResponse);
+
+  // ── Block check ──
+  // Returns whether user A has blocked user B.
+  // Used by Chat Service to prevent messages from blocked users.
+  rpc IsBlocked (IsBlockedRequest) returns (IsBlockedResponse);
+}
+
+// ─── Common ──────────────────────────────────────────────────
+
+message Empty {}
+
+// ─── User Profile ────────────────────────────────────────────
+
+message GetUserRequest {
+  string user_id = 1;
+}
+
+message GetUsersByIdsRequest {
+  repeated string user_ids = 1;
+}
+
+message GetUsersByIdsResponse {
+  repeated UserProfile users = 1;
+}
+
+message CreateUserRequest {
+  // ID is assigned by Auth Service (UUID) and propagated here
+  string id           = 1;
+  string email        = 2;
+  string phone        = 3;
+  string username     = 4;
+  string display_name = 5;
+}
+
+message UserProfile {
+  string id            = 1;
+  string username      = 2;
+  string display_name  = 3;
+  string avatar_url    = 4;
+  string bio           = 5;
+  string email         = 6;
+  string phone         = 7;
+  // Subscription tier: FREE or PREMIUM
+  string subscription  = 8;
+  // Account status: PENDING, ACTIVE, SUSPENDED
+  string status        = 9;
+  int64  created_at    = 10; // epoch millis
+}
+
+// ─── Validate Members ────────────────────────────────────────
+
+message ValidateMembersRequest {
+  repeated string user_ids = 1;
+}
+
+message ValidateMembersResponse {
+  // True if every user_id exists and is ACTIVE
+  bool            all_valid   = 1;
+  // IDs that are invalid or inactive
+  repeated string invalid_ids = 2;
+}
+
+// ─── Watch History ───────────────────────────────────────────
+
+message GetWatchHistoryRequest {
+  string user_id  = 1;
+  int32  page     = 2; // 0-based
+  int32  size     = 3; // e.g., 20
+}
+
+message WatchHistoryResponse {
+  repeated WatchHistoryEntry entries     = 1;
+  int32                      total_count = 2;
+}
+
+message WatchHistoryEntry {
+  string movie_id       = 1;
+  int32  progress_secs  = 2;
+  bool   completed      = 3;
+  int64  watched_at     = 4; // epoch millis
+}
+
+// ─── Update Progress ─────────────────────────────────────────
+
+message UpdateProgressRequest {
+  string user_id       = 1;
+  string movie_id      = 2;
+  int32  progress_secs = 3;
+  bool   completed     = 4;
+}
+
+// ─── Friendship ──────────────────────────────────────────────
+
+message AreFriendsRequest {
+  string user_id_a = 1;
+  string user_id_b = 2;
+}
+
+message AreFriendsResponse {
+  bool friends = 1;
+}
+
+// ─── Block ───────────────────────────────────────────────────
+
+message IsBlockedRequest {
+  // The user who may have done the blocking
+  string blocker_id = 1;
+  // The user who may be blocked
+  string blocked_id = 2;
+}
+
+message IsBlockedResponse {
+  bool blocked = 1;
+}
+

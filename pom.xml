@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <groupId>com.zync</groupId>
+    <artifactId>zync-backend</artifactId>
+    <version>0.0.1-SNAPSHOT</version>
+    <packaging>pom</packaging>
+
+    <name>ZYNC Backend</name>
+    <description>ZYNC — Netflix-style socialized streaming platform (root aggregator)</description>
+
+    <modules>
+        <module>zync-proto</module>
+        <module>zync-common</module>
+        <module>zync-eureka</module>
+        <module>zync-gateway</module>
+        <module>zync-e2e-tests</module>
+        <!-- Services are standalone Spring Boot apps; listed here for convenience only -->
+        <!--
+        <module>authservice</module>
+        <module>userservice</module>
+        <module>chatservice</module>
+        <module>movieservice</module>
+        <module>streamingservice</module>
+        <module>watchpartyservice</module>
+        <module>notificationandcacheservice</module>
+        -->
+    </modules>
+</project>
+

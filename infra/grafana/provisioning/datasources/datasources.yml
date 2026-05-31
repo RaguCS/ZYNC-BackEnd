@@ -1,0 +1,47 @@
+# Grafana datasource provisioning — auto-registers Prometheus + Jaeger,
+# wires them together so latency panels link out to the actual trace and
+# vice versa.
+apiVersion: 1
+
+datasources:
+  - name: Prometheus
+    type: prometheus
+    access: proxy
+    uid: prometheus
+    url: http://prometheus:9090
+    isDefault: true
+    editable: false
+    jsonData:
+      # When a Prometheus query carries exemplars (trace_id labels), Grafana
+      # will render a clickable diamond on each spike — clicking jumps to the
+      # Jaeger trace. Works once services emit exemplars via micrometer-tracing.
+      exemplarTraceIdDestinations:
+        - name: trace_id
+          datasourceUid: jaeger
+          urlDisplayLabel: "View trace in Jaeger"
+      httpMethod: GET
+
+  - name: Jaeger
+    type: jaeger
+    access: proxy
+    uid: jaeger
+    url: http://jaeger:16686
+    editable: false
+    jsonData:
+      # Lets you "Find traces for this service" from any Grafana panel that
+      # has a service label.
+      nodeGraph:
+        enabled: true
+      # On any trace, expose a button that runs the matching Prometheus query
+      # for this service (latency/error rate) in the same time window.
+      tracesToMetrics:
+        datasourceUid: prometheus
+        spanStartTimeShift: -1m
+        spanEndTimeShift: 1m
+        tags:
+          - { key: "service.name", value: "application" }
+        queries:
+          - name: "Request rate"
+            query: 'sum by (status) (rate(http_server_requests_seconds_count{application="$${__tags.application}"}[5m]))'
+          - name: "p95 latency"
+            query: 'histogram_quantile(0.95, sum by (le, application) (rate(http_server_requests_seconds_bucket{application="$${__tags.application}"}[5m])))'

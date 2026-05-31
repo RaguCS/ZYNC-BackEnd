@@ -1,0 +1,109 @@
+# ╔══════════════════════════════════════════════════════════════════════════════╗
+# ║  ZYNC Feature Flags — SINGLE SOURCE OF TRUTH                               ║
+# ║                                                                            ║
+# ║  This file lives in zync-common and is auto-imported by ALL services.      ║
+# ║  Do NOT duplicate these values in individual service properties files.     ║
+# ║                                                                            ║
+# ║  HOW IT WORKS:                                                             ║
+# ║  1. FeatureFlags.java in zync-common binds to `zync.features.*`            ║
+# ║  2. Every service imports this via spring.config.import=classpath:...       ║
+# ║  3. Flip a boolean → feature enabled/disabled on next restart              ║
+# ║                                                                            ║
+# ║  PROFILES:                                                                 ║
+# ║  - Default (no profile)  = Production mode (all features ON)               ║
+# ║  - `dev` profile         = Development mode (overrides at bottom)          ║
+# ║                                                                            ║
+# ║  CONVENTION:                                                               ║
+# ║  - true  = feature is ACTIVE (production behavior)                         ║
+# ║  - false = feature is BYPASSED / DISABLED (dev shortcut)                   ║
+# ╚══════════════════════════════════════════════════════════════════════════════╝
+
+# ═══════════════════════════════════════════════════════════════════════════════
+#  PRODUCTION DEFAULTS (active when no profile or any non-dev profile)
+# ═══════════════════════════════════════════════════════════════════════════════
+
+zync:
+  features:
+
+    # ── DATABASE ──────────────────────────────────────────────────────────────
+    database:
+      use-real-db: true             # true = Supabase PostgreSQL | false = H2 in-memory
+      cassandra-enabled: true       # true = Astra DB for Chat messages | false = Postgres only
+
+    # ── AUTHENTICATION ────────────────────────────────────────────────────────
+    auth:
+      jwt-validation: true          # true = JWT required | false = bypass (dev)
+      otp-verification: true        # true = OTP required after register | false = auto-verify
+
+    # ── TRACING ───────────────────────────────────────────────────────────────
+    tracing:
+      enabled: true                 # true = W3C traceparent on all HTTP
+      grpc-propagation: true        # true = gRPC carries traceparent in metadata
+      kafka-propagation: true       # true = Kafka records carry trace headers
+      websocket-propagation: true   # true = STOMP frames carry trace context
+      log-requests: true            # true = log entry/exit for every HTTP request
+
+    # ── RESILIENCE ────────────────────────────────────────────────────────────
+    resilience:
+      circuit-breaker: true         # true = Resilience4j CB active
+      retry: true                   # true = retry failed gRPC (3 attempts, exp backoff)
+      rate-limiting: true           # true = Redis rate limiting at Gateway
+
+    # ── KAFKA ─────────────────────────────────────────────────────────────────
+    kafka:
+      events-enabled: true          # true = publish events | false = silent no-op
+
+    # ── SERVICE DISCOVERY ─────────────────────────────────────────────────────
+    eureka:
+      enabled: true                 # true = register with Eureka
+
+    # ── STREAMING ─────────────────────────────────────────────────────────────
+    streaming:
+      auto-transcode: false         # true = FFmpeg auto-transcode on MOVIE_ADDED
+
+    # ── SECURITY ──────────────────────────────────────────────────────────────
+    security:
+      headers-enabled: true
+      request-size-limit-enabled: true
+      max-request-body-bytes: 10485760
+      brute-force-protection-enabled: true
+      max-failed-login-attempts: 5
+      login-lockout-seconds: 900
+      admin-ip-whitelist-enabled: false
+      admin-allowed-ips: "127.0.0.1,::1"
+      api-key-validation-enabled: false
+      internal-api-key: "zync-internal-key-change-in-prod"
+      audit-logging-enabled: true
+
+---
+# ═══════════════════════════════════════════════════════════════════════════════
+#  DEV PROFILE OVERRIDES (active with: -Dspring.profiles.active=dev)
+#  Only overrides listed here; everything else inherits from production above.
+# ═══════════════════════════════════════════════════════════════════════════════
+spring:
+  config:
+    activate:
+      on-profile: dev
+
+zync:
+  features:
+    database:
+      use-real-db: false
+      cassandra-enabled: false
+    auth:
+      jwt-validation: false
+      otp-verification: false
+    tracing:
+      log-requests: false
+    resilience:
+      circuit-breaker: false
+      retry: false
+      rate-limiting: false
+    kafka:
+      events-enabled: false
+    security:
+      headers-enabled: false
+      request-size-limit-enabled: false
+      brute-force-protection-enabled: false
+      audit-logging-enabled: false
+
