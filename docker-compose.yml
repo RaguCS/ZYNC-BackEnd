@@ -1,0 +1,520 @@
+# ╔══════════════════════════════════════════════════════════════════════════╗
+# ║  ZYNC Backend — Containerized Services                                  ║
+# ║                                                                          ║
+# ║  Prerequisites:                                                          ║
+# ║    • Colima running:  colima start --cpu 4 --memory 8                   ║
+# ║    • .env filled out (copy .env.example)                                ║
+# ║    • infra/astra/ bundle + token present (for Chat + WatchParty)        ║
+# ║    • mkdir -p ~/zync-media/{videos,dash,logs}                           ║
+# ║                                                                          ║
+# ║  Single machine (all services):                                          ║
+# ║    docker compose --profile infra --profile core \                      ║
+# ║                   --profile chat  --profile media up -d                 ║
+# ║                                                                          ║
+# ║  Two machines:                                                           ║
+# ║    Machine 1: docker compose --profile infra --profile core up -d       ║
+# ║    Machine 2: docker compose --profile chat  --profile media up -d      ║
+# ║    (Machine 2's .env must point EUREKA_SERVER_URL, KAFKA_BOOTSTRAP_     ║
+# ║     SERVERS, REDIS_HOST, USER_GRPC_HOST to Machine 1's LAN IP)         ║
+# ║                                                                          ║
+# ║  Rebuild a single service after code change:                            ║
+# ║    docker compose build auth && docker compose up -d auth               ║
+# ║                                                                          ║
+# ║  Tear down:                                                              ║
+# ║    docker compose --profile infra --profile core \                      ║
+# ║                   --profile chat  --profile media down                  ║
+# ║  Reset volumes: append -v to the down command                           ║
+# ╚══════════════════════════════════════════════════════════════════════════╝
+
+services:
+
+  # ══════════════════════════════════════════════════════════════
+  #  PROFILE: infra
+  #  Always runs on Machine 1.
+  #  Identical to docker-compose.dev.yml but with profiles added
+  #  and Kafka ADVERTISED_LISTENERS made configurable.
+  # ══════════════════════════════════════════════════════════════
+
+  redis:
+    profiles: ["infra"]
+    image: redis:7-alpine
+    container_name: zync-redis
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    command: >
+      redis-server
+        --maxmemory 256mb
+        --maxmemory-policy allkeys-lru
+        --save 60 100
+        --appendonly yes
+    volumes:
+      - redis_data:/data
+    networks: [zync-net]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  kafka:
+    profiles: ["infra"]
+    image: apache/kafka:3.9.0
+    container_name: zync-kafka
+    hostname: kafka
+    restart: unless-stopped
+    ports:
+      - "9092:9092"
+      - "9093:9093"
+    environment:
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093
+      KAFKA_LISTENERS: PLAINTEXT://kafka:19092,CONTROLLER://kafka:9093,PLAINTEXT_HOST://0.0.0.0:9092
+      # KAFKA_EXTERNAL_HOST must be set to Machine 1's LAN IP when Machine 2
+      # services connect to this Kafka. Leave as localhost for single-machine runs.
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:19092,PLAINTEXT_HOST://${KAFKA_EXTERNAL_HOST:-localhost}:9092
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT,PLAINTEXT_HOST:PLAINTEXT
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_INTER_BROKER_LISTENER_NAME: PLAINTEXT
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
+      KAFKA_LOG_DIRS: /tmp/kafka-logs
+      CLUSTER_ID: "zync-kafka-dev-cluster-001"
+    networks: [zync-net]
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/kafka/bin/kafka-broker-api-versions.sh --bootstrap-server localhost:9092 > /dev/null 2>&1"]
+      interval: 15s
+      timeout: 10s
+      retries: 10
+      start_period: 30s
+
+  hazelcast:
+    profiles: ["infra"]
+    image: hazelcast/hazelcast:5.5
+    container_name: zync-hazelcast
+    restart: unless-stopped
+    ports:
+      - "5701:5701"
+    environment:
+      HZ_CLUSTERNAME: zync-dev
+      JAVA_OPTS: "-Xms128m -Xmx256m"
+    networks: [zync-net]
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:5701/hazelcast/health/ready || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+
+  jaeger:
+    profiles: ["infra"]
+    image: jaegertracing/all-in-one:latest
+    container_name: zync-jaeger
+    restart: unless-stopped
+    ports:
+      - "16686:16686"   # Jaeger UI
+      - "4317:4317"     # OTLP gRPC receiver
+      - "4318:4318"     # OTLP HTTP receiver
+    environment:
+      COLLECTOR_OTLP_ENABLED: "true"
+    networks: [zync-net]
+    healthcheck:
+      test: ["CMD-SHELL", "wget --spider -q http://localhost:16686 || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+
+  prometheus:
+    profiles: ["infra"]
+    image: prom/prometheus:v3.2.1
+    container_name: zync-prometheus
+    restart: unless-stopped
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./infra/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus_data:/prometheus
+    command:
+      - "--config.file=/etc/prometheus/prometheus.yml"
+      - "--storage.tsdb.retention.time=7d"
+      - "--web.enable-lifecycle"
+      - "--enable-feature=exemplar-storage"
+    networks: [zync-net]
+    healthcheck:
+      test: ["CMD-SHELL", "wget --spider -q http://localhost:9090/-/healthy || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+
+  grafana:
+    profiles: ["infra"]
+    image: grafana/grafana:11.5.2
+    container_name: zync-grafana
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: admin
+      GF_USERS_ALLOW_SIGN_UP: "false"
+    volumes:
+      - grafana_data:/var/lib/grafana
+      - ./infra/grafana/provisioning:/etc/grafana/provisioning:ro
+    depends_on:
+      prometheus:
+        condition: service_healthy
+    networks: [zync-net]
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:3000/api/health || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+
+  nginx:
+    profiles: ["infra"]
+    image: nginx:1.27-alpine
+    container_name: zync-nginx
+    restart: unless-stopped
+    ports:
+      - "80:80"
+    volumes:
+      - ${HOME}/zync-media/dash:/var/zync/dash:ro
+      - ./infra/nginx/conf.d:/etc/nginx/conf.d:ro
+      - nginx_auth_cache:/var/cache/nginx/auth
+    # When fully containerized, update infra/nginx/conf.d/zync-streaming.conf:
+    #   Change: proxy_pass http://host.docker.internal:8084/stream/validate
+    #   To:     proxy_pass http://zync-streaming:8084/stream/validate
+    # Then remove the extra_hosts entry below.
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    depends_on:
+      redis:
+        condition: service_healthy
+    networks: [zync-net]
+    healthcheck:
+      test: ["CMD-SHELL", "wget --spider -q http://127.0.0.1/nginx-health || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+
+  # ══════════════════════════════════════════════════════════════
+  #  PROFILE: core
+  #  Machine 1. Starts after infra is healthy.
+  #  Gateway is the single client entry point on port 8080.
+  # ══════════════════════════════════════════════════════════════
+
+  eureka:
+    profiles: ["core"]
+    build:
+      context: .
+      dockerfile: zync-eureka/Dockerfile
+    image: zync/eureka:latest
+    container_name: zync-eureka
+    restart: unless-stopped
+    ports:
+      - "8761:8761"
+    environment:
+      - EUREKA_HOSTNAME=zync-eureka
+    networks: [zync-net]
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c 'echo > /dev/tcp/localhost/8761' 2>/dev/null || exit 1"]
+      interval: 20s
+      timeout: 10s
+      retries: 10
+      start_period: 60s
+
+  gateway:
+    profiles: ["core"]
+    build:
+      context: .
+      dockerfile: zync-gateway/Dockerfile
+    image: zync/gateway:latest
+    container_name: zync-gateway
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    environment:
+      - EUREKA_SERVER_URL=http://zync-eureka:8761/eureka/
+      - REDIS_HOST=zync-redis
+      - REDIS_PORT=6379
+      - JWT_SECRET=${JWT_SECRET}
+    depends_on:
+      eureka:
+        condition: service_healthy
+    networks: [zync-net]
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c 'echo > /dev/tcp/localhost/8080' 2>/dev/null || exit 1"]
+      interval: 20s
+      timeout: 10s
+      retries: 8
+      start_period: 90s
+
+  auth:
+    profiles: ["core"]
+    build:
+      context: .
+      dockerfile: authservice/Dockerfile
+    image: zync/auth:latest
+    container_name: zync-auth
+    restart: unless-stopped
+    ports:
+      - "8081:8081"   # HTTP
+      - "9081:9081"   # gRPC — reached by Chat Service (cross-machine)
+    environment:
+      - SPRING_PROFILES_ACTIVE=dev
+      - EUREKA_SERVER_URL=http://zync-eureka:8761/eureka/
+      - KAFKA_BOOTSTRAP_SERVERS=kafka:19092
+      - SPRING_DATA_REDIS_HOST=zync-redis
+      - SUPABASE_DB_HOST=${SUPABASE_DB_HOST}
+      - SUPABASE_DB_PASSWORD=${SUPABASE_DB_PASSWORD}
+      - JWT_SECRET=${JWT_SECRET}
+      - USER_GRPC_HOST=zync-user
+      - USER_GRPC_PORT=9082
+    depends_on:
+      eureka:
+        condition: service_started
+    networks: [zync-net]
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c 'echo > /dev/tcp/localhost/8081' 2>/dev/null || exit 1"]
+      interval: 20s
+      timeout: 10s
+      retries: 8
+      start_period: 90s
+
+  user:
+    profiles: ["core"]
+    build:
+      context: .
+      dockerfile: userservice/Dockerfile
+    image: zync/user:latest
+    container_name: zync-user
+    restart: unless-stopped
+    ports:
+      - "8082:8082"   # HTTP
+      - "9082:9082"   # gRPC — reached by Auth, Chat, WatchParty (cross-machine)
+    environment:
+      - SPRING_PROFILES_ACTIVE=dev
+      - EUREKA_SERVER_URL=http://zync-eureka:8761/eureka/
+      - KAFKA_BOOTSTRAP_SERVERS=kafka:19092
+      - SPRING_DATA_REDIS_HOST=zync-redis
+      - SUPABASE_DB_HOST=${SUPABASE_DB_HOST}
+      - SUPABASE_DB_PASSWORD=${SUPABASE_DB_PASSWORD}
+      - JWT_SECRET=${JWT_SECRET}
+    depends_on:
+      eureka:
+        condition: service_started
+    networks: [zync-net]
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c 'echo > /dev/tcp/localhost/8082' 2>/dev/null || exit 1"]
+      interval: 20s
+      timeout: 10s
+      retries: 8
+      start_period: 90s
+
+  # ══════════════════════════════════════════════════════════════
+  #  PROFILE: chat
+  #  Machine 2 (or same machine for all-in-one).
+  #
+  #  Env vars with ${VAR:-default} syntax:
+  #    - Default (container name) works for single-machine all-in-one
+  #    - Machine 2 overrides in .env to Machine 1's LAN IP
+  #
+  #  Astra DB bundle must exist at ./infra/astra/ before starting.
+  # ══════════════════════════════════════════════════════════════
+
+  chat:
+    profiles: ["chat"]
+    build:
+      context: .
+      dockerfile: chatservice/Dockerfile
+    image: zync/chat:latest
+    container_name: zync-chat
+    restart: unless-stopped
+    ports:
+      - "8086:8086"   # HTTP (WebSocket on /ws)
+      - "9086:9086"   # gRPC
+    environment:
+      - SPRING_PROFILES_ACTIVE=dev
+      - EUREKA_SERVER_URL=${EUREKA_SERVER_URL:-http://zync-eureka:8761/eureka/}
+      - KAFKA_BOOTSTRAP_SERVERS=${KAFKA_BOOTSTRAP_SERVERS:-kafka:19092}
+      - REDIS_HOST=${REDIS_HOST:-zync-redis}
+      - SUPABASE_DB_HOST=${SUPABASE_DB_HOST}
+      - SUPABASE_DB_PASSWORD=${SUPABASE_DB_PASSWORD}
+      - JWT_SECRET=${JWT_SECRET}
+      - USER_GRPC_HOST=${USER_GRPC_HOST:-zync-user}
+      - USER_GRPC_PORT=${USER_GRPC_PORT:-9082}
+      - AUTH_GRPC_HOST=${AUTH_GRPC_HOST:-zync-auth}
+      - AUTH_GRPC_PORT=${AUTH_GRPC_PORT:-9081}
+      - ASTRA_CLIENT_ID=${ASTRA_CLIENT_ID}
+      - ASTRA_CLIENT_SECRET=${ASTRA_CLIENT_SECRET}
+      # Override the hardcoded bundle path in application.properties
+      - DATASTAX_ASTRA_SECURE_CONNECT_BUNDLE=/app/astra/secure-connect-zync-db.zip
+    volumes:
+      - ./infra/astra/secure-connect-zync-db.zip:/app/astra/secure-connect-zync-db.zip:ro
+      - ./infra/astra/zync_db-token.json:/app/astra/zync_db-token.json:ro
+    networks: [zync-net]
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c 'echo > /dev/tcp/localhost/8086' 2>/dev/null || exit 1"]
+      interval: 20s
+      timeout: 10s
+      retries: 8
+      start_period: 90s
+
+  # ══════════════════════════════════════════════════════════════
+  #  PROFILE: media
+  #  Machine 2 (or same machine for all-in-one).
+  #  Startup order within this profile: movie → streaming → watchparty
+  # ══════════════════════════════════════════════════════════════
+
+  movie:
+    profiles: ["media"]
+    build:
+      context: .
+      dockerfile: movieservice/Dockerfile
+    image: zync/movie:latest
+    container_name: zync-movie
+    restart: unless-stopped
+    ports:
+      - "8083:8083"   # HTTP (GraphQL on /graphql)
+      - "9083:9083"   # gRPC — reached by Streaming Service
+    environment:
+      - SPRING_PROFILES_ACTIVE=dev
+      - EUREKA_SERVER_URL=${EUREKA_SERVER_URL:-http://zync-eureka:8761/eureka/}
+      - KAFKA_BOOTSTRAP_SERVERS=${KAFKA_BOOTSTRAP_SERVERS:-kafka:19092}
+      - SPRING_DATA_REDIS_HOST=${REDIS_HOST:-zync-redis}
+      - SUPABASE_DB_HOST=${SUPABASE_DB_HOST}
+      - SUPABASE_DB_PASSWORD=${SUPABASE_DB_PASSWORD}
+      - JWT_SECRET=${JWT_SECRET}
+      - HAZELCAST_ADDRESS=${HAZELCAST_ADDRESS:-zync-hazelcast:5701}
+    networks: [zync-net]
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c 'echo > /dev/tcp/localhost/8083' 2>/dev/null || exit 1"]
+      interval: 20s
+      timeout: 10s
+      retries: 8
+      start_period: 90s
+
+  streaming:
+    profiles: ["media"]
+    build:
+      context: .
+      dockerfile: streamingservice/Dockerfile
+    image: zync/streaming:latest
+    container_name: zync-streaming
+    restart: unless-stopped
+    ports:
+      - "8084:8084"   # HTTP (/stream/validate for Nginx auth_request)
+      - "9084:9084"   # gRPC — reached by WatchParty Service
+    environment:
+      - SPRING_PROFILES_ACTIVE=dev
+      - EUREKA_SERVER_URL=${EUREKA_SERVER_URL:-http://zync-eureka:8761/eureka/}
+      - KAFKA_BOOTSTRAP_SERVERS=${KAFKA_BOOTSTRAP_SERVERS:-kafka:19092}
+      - REDIS_HOST=${REDIS_HOST:-zync-redis}
+      - SUPABASE_DB_HOST=${SUPABASE_DB_HOST}
+      - SUPABASE_DB_PASSWORD=${SUPABASE_DB_PASSWORD}
+      - JWT_SECRET=${JWT_SECRET}
+      # Movie Service gRPC — always on same machine (media profile)
+      - MOVIE_GRPC_HOST=zync-movie
+      - MOVIE_GRPC_PORT=9083
+      # URL Nginx sends back to clients for manifest files
+      - STREAMING_MANIFEST_BASE_URL=${STREAMING_MANIFEST_BASE_URL:-http://localhost/dash}
+    depends_on:
+      movie:
+        condition: service_healthy
+    networks: [zync-net]
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c 'echo > /dev/tcp/localhost/8084' 2>/dev/null || exit 1"]
+      interval: 20s
+      timeout: 10s
+      retries: 8
+      start_period: 90s
+
+  watchparty:
+    profiles: ["media"]
+    build:
+      context: .
+      dockerfile: watchpartyservice/Dockerfile
+    image: zync/watchparty:latest
+    container_name: zync-watchparty
+    restart: unless-stopped
+    ports:
+      - "8085:8085"   # HTTP (WebSocket on /ws/party)
+      - "9085:9085"   # gRPC
+    environment:
+      - SPRING_PROFILES_ACTIVE=dev
+      - EUREKA_SERVER_URL=${EUREKA_SERVER_URL:-http://zync-eureka:8761/eureka/}
+      - KAFKA_BOOTSTRAP_SERVERS=${KAFKA_BOOTSTRAP_SERVERS:-kafka:19092}
+      - REDIS_HOST=${REDIS_HOST:-zync-redis}
+      - SUPABASE_DB_HOST=${SUPABASE_DB_HOST}
+      - SUPABASE_DB_PASSWORD=${SUPABASE_DB_PASSWORD}
+      - JWT_SECRET=${JWT_SECRET}
+      # User Service gRPC — cross-machine when on Machine 2
+      - USER_GRPC_HOST=${USER_GRPC_HOST:-zync-user}
+      - USER_GRPC_PORT=${USER_GRPC_PORT:-9082}
+      # Streaming Service gRPC — always on same machine (media profile)
+      - STREAMING_GRPC_HOST=zync-streaming
+      - STREAMING_GRPC_PORT=9084
+      # Uncomment when WatchParty Service is wired to Astra DB
+      # - ASTRA_CLIENT_ID=${ASTRA_CLIENT_ID}
+      # - ASTRA_CLIENT_SECRET=${ASTRA_CLIENT_SECRET}
+      # - DATASTAX_ASTRA_SECURE_CONNECT_BUNDLE=/app/astra/secure-connect-zync-db.zip
+    # volumes:
+    #   - ./infra/astra/secure-connect-zync-db.zip:/app/astra/secure-connect-zync-db.zip:ro
+    depends_on:
+      streaming:
+        condition: service_healthy
+    networks: [zync-net]
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c 'echo > /dev/tcp/localhost/8085' 2>/dev/null || exit 1"]
+      interval: 20s
+      timeout: 10s
+      retries: 8
+      start_period: 90s
+
+  notification:
+    profiles: ["media"]
+    build:
+      context: .
+      dockerfile: notificationandcacheservice/Dockerfile
+    image: zync/notification:latest
+    container_name: zync-notification
+    restart: unless-stopped
+    ports:
+      - "8087:8087"
+    environment:
+      - SPRING_PROFILES_ACTIVE=dev
+      - EUREKA_SERVER_URL=${EUREKA_SERVER_URL:-http://zync-eureka:8761/eureka/}
+      - KAFKA_BOOTSTRAP_SERVERS=${KAFKA_BOOTSTRAP_SERVERS:-kafka:19092}
+      - SPRING_DATA_REDIS_HOST=${REDIS_HOST:-zync-redis}
+      - SUPABASE_DB_HOST=${SUPABASE_DB_HOST}
+      - SUPABASE_DB_PASSWORD=${SUPABASE_DB_PASSWORD}
+      - JWT_SECRET=${JWT_SECRET}
+    networks: [zync-net]
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c 'echo > /dev/tcp/localhost/8087' 2>/dev/null || exit 1"]
+      interval: 20s
+      timeout: 10s
+      retries: 8
+      start_period: 90s
+
+# ══════════════════════════════════════════════════════════════════
+#  Shared network — all containers on the same machine communicate
+#  by container name. Cross-machine traffic goes through exposed ports.
+# ══════════════════════════════════════════════════════════════════
+
+networks:
+  zync-net:
+    driver: bridge
+
+volumes:
+  redis_data:
+    driver: local
+  prometheus_data:
+    driver: local
+  grafana_data:
+    driver: local
+  nginx_auth_cache:
+    driver: local

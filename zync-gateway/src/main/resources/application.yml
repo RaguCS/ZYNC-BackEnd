@@ -16,8 +16,8 @@ spring:
   # ── Redis (rate limiting + future token cache) ──
   data:
     redis:
-      host: localhost
-      port: 6379
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
 
   cloud:
     gateway:
@@ -157,16 +157,15 @@ spring:
 eureka:
   client:
     service-url:
-      defaultZone: http://localhost:8761/eureka/
+      defaultZone: ${EUREKA_SERVER_URL:http://localhost:8761/eureka/}
     fetch-registry: true
     register-with-eureka: true
   instance:
     prefer-ip-address: true
-    ip-address: 127.0.0.1
 
 # ── JWT (shared secret — same as Auth Service) ──
 jwt:
-  secret: zync-shared-jwt-secret-key-must-be-at-least-256-bits-long-for-hs256
+  secret: ${JWT_SECRET:zync-shared-jwt-secret-key-must-be-at-least-256-bits-long-for-hs256}
 
 # ── Resilience4j Circuit Breaker ──
 resilience4j:

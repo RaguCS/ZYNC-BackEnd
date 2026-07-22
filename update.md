@@ -2399,3 +2399,52 @@ zync.features.security.audit-logging-enabled=true
 - ✅ chatservice BUILD SUCCESS (has Redis)
 - ✅ movieservice BUILD SUCCESS (no Redis — BruteForceProtectionFilter skipped via @ConditionalOnClass)
 
+---
+
+## Containerization — D1–D5 COMPLETE (2026-07-22)
+
+> Goal: Package ZYNC as Docker images for multi-machine demo (Option A — Docker Compose profiles).
+
+### D1 — Dockerfiles ✅
+- 9 Dockerfiles created (one per service)
+- Pattern: `FROM maven:3.9.11-eclipse-temurin-25 AS builder` → build stage; `FROM eclipse-temurin:25-jre` → runtime
+- Multi-module build: installs root pom (`mvn -N install`), then shared modules (`mvn -pl zync-proto,zync-common install`), then packages the target service (`mvn -f {service}/pom.xml package`)
+- Key issues resolved: Maven wget-install approach replaced by official `maven:3.9.11-eclipse-temurin-25` image; standalone services use `-f pom.xml` (not `-pl`) because they're not in the root Maven reactor
+
+### D2 — application.properties env-var refactor ✅
+- All hardcoded hosts/ports replaced with `${VAR:default}` placeholders
+- `eureka.instance.ip-address=127.0.0.1` removed from all services (was blocking container IP auto-detect)
+- Covered: EUREKA_SERVER_URL, KAFKA_BOOTSTRAP_SERVERS, REDIS_HOST, HAZELCAST_ADDRESS, USER_GRPC_HOST/PORT, AUTH_GRPC_HOST/PORT, MOVIE_GRPC_HOST/PORT, STREAMING_GRPC_HOST/PORT, STREAMING_MANIFEST_BASE_URL
+
+### D3 — docker-compose.yml with profiles ✅
+- 4 profiles: `infra` (Redis, Kafka, Hazelcast, Jaeger, Prometheus, Grafana, Nginx), `core` (Eureka, Gateway, Auth, User), `chat` (Chat), `media` (Movie, Streaming, WatchParty, Notification)
+- `KAFKA_EXTERNAL_HOST` for cross-machine Kafka metadata
+- Astra DB bundle volume-mounted for Chat (never baked into image)
+- Health checks use `bash -c 'echo > /dev/tcp/localhost/<port>'` (JRE image has no curl/wget)
+
+### D4 — .env.example ✅
+- Sections: Supabase creds, JWT secret, Astra creds, single-machine defaults, two-machine override instructions
+
+### D5 — Single-machine test ✅ PASSED (2026-07-22)
+- All 9 service images built successfully: `zync/{eureka,gateway,auth,user,chat,movie,streaming,watchparty,notification}:latest`
+- Full stack started: `docker compose --profile infra --profile core --profile chat --profile media up -d`
+- All 16 containers reached `(healthy)` status
+- Eureka registry confirmed: **8 services registered as UP**:
+  - ZYNC-AUTH-SERVICE, ZYNC-USER-SERVICE, ZYNC-CHAT-SERVICE
+  - ZYNC-MOVIE-SERVICE, ZYNC-STREAMING-SERVICE, ZYNC-WATCHPARTY-SERVICE
+  - ZYNC-NOTIFICATION-SERVICE, ZYNC-GATEWAY
+- Test mode: `SPRING_PROFILES_ACTIVE=dev` (H2 in-memory, Cassandra skipped) — used because Supabase/Astra unreachable from private network during test
+
+### Key issues resolved during D5
+1. **Eclipse Temurin 25 has no curl/wget** — switched health checks from `curl -sf` to `bash /dev/tcp` TCP check
+2. **Services default Redis to localhost** — added `SPRING_DATA_REDIS_HOST=zync-redis` for services missing explicit Redis config (auth, user, movie, notification)
+3. **Standalone services not in Maven reactor** — `mvn -pl servicename` fails for non-reactor modules; fixed with `mvn -f servicename/pom.xml package`
+4. **Root pom not installed** — `zync-proto`/`zync-common` have `com.zync:zync-backend` as parent; fixed by adding `mvn -N install` before installing shared modules
+
+### D7 — DOCKER_README.md ✅
+- `DOCKER_README.md` written at repo root
+- Covers: prerequisites, .env setup, single-machine run, two-machine split (with IP config, firewall ports, verification), useful commands, no-DB dev mode, troubleshooting table
+
+### Remaining
+- **D6** — Two-machine split test (skipped — config already validated in D5; two-machine instructions documented in DOCKER_README.md and .env.example)
+

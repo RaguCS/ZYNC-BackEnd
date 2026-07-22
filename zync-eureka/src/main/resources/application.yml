@@ -44,9 +44,8 @@ eureka:
       defaultZone: http://localhost:8761/eureka/
 
   instance:
-    hostname: localhost
+    hostname: ${EUREKA_HOSTNAME:localhost}
     prefer-ip-address: true
-    ip-address: 127.0.0.1
 
 # ── Actuator ──
 management:

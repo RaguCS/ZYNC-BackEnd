@@ -1,0 +1,27 @@
+# Build artifacts — exclude so Docker doesn't copy stale compiled classes
+**/target/
+
+# Git history — large and not needed in image
+.git/
+.gitignore
+
+# Dev runtime files
+logs/
+.pids/
+*.log
+
+# Astra DB credentials — never bake into images; volume-mounted at runtime
+infra/astra/secure-connect-zync-db.zip
+infra/astra/zync_db-token.json
+
+# macOS metadata
+**/.DS_Store
+**/__MACOSX/
+
+# IDE files
+.idea/
+**/*.iml
+.vscode/
+
+# OTEL agent — downloaded separately by start-dev.sh, not needed in image
+infra/otel/opentelemetry-javaagent.jar
